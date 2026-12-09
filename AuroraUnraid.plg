@@ -3,7 +3,7 @@
 
 <PLUGIN name="AuroraUnraid"
         author="Tunefish, modified by thepixlpirate"
-        version="2026.11.12.0647"
+        version="2026.12.09.0019"
         launch="Settings/AuroraUnraidSettings"
         pluginURL="https://raw.githubusercontent.com/thepixlpirate/AuroraUnraid/release/AuroraUnraid.plg"
         support="https://github.com/thepixlpirate/AuroraUnraid/issues"
@@ -11,12 +11,13 @@
         min="7.2.0">
 
 <CHANGES>
-###2026.11.12.0647
+###2026.12.09.0019
 - Settings page: the tabs are a drop-down menu on a phone-sized screen.
 - Quick Actions: the buttons of the Stream Viewer and Disk Viewer plugins are always out of the menu and are not in the settings list (their Dashboard tiles and pages are untouched).
 - Docker tab: the chosen sort (Application, CPU, Memory) is kept after a reload.
 - Settings: switches to take pages out of the main menu (Plugins always stays, so this plugin's settings can be reached from the plugin's icon in its list).
 - Phones: adding or updating a container no longer makes the page zoom out to the desktop layout.
+- Docker and VMs tabs: after a container is updated (also Force update), started or stopped the page stays where it was instead of jumping back to the top (noticed on phones).
 - Dashboard: the Stream Viewer and Disk Viewer cards have the same header as the other cards (icon tile, title, small line, buttons) instead of the plugins' own picture and spacing.
 - Dashboard: the Docker tile uses the Application order chosen on the Docker tab (A to Z or Z to A).
 - Hidden menu pages, Settings / Tools tiles and Quick Actions are hidden by CSS written into the page head, so they no longer show for a moment on every page load.
@@ -105,10 +106,10 @@ for OLD in Tunefish-Future-Theme Aurora-Theme; do
   fi
 done
 old=$(sed -n 's/^[[:space:]]*version="\([^"]*\)".*/\1/p' /boot/config/plugins/AuroraUnraid.plg 2>/dev/null | head -n 1)
-if [[ "$old" =~ ^[0-9]{4}\.[0-9]{2}\.[0-9]{2}[A-Za-z0-9._-]*$ && "$old" != "2026.11.12.0647" ]]; then
+if [[ "$old" =~ ^[0-9]{4}\.[0-9]{2}\.[0-9]{2}[A-Za-z0-9._-]*$ && "$old" != "2026.12.09.0019" ]]; then
   from=$(sed -n 's/.*"from":"\([^"]*\)".*/\1/p' /boot/config/plugins/AuroraUnraid/updated.json 2>/dev/null)
   [[ "$from" =~ ^[0-9]{4}\.[0-9]{2}\.[0-9]{2}[A-Za-z0-9._-]*$ ]] || from=$old
-  printf '{"from":"%s","to":"%s","time":%s}\n' "$from" "2026.11.12.0647" "$(date +%s)" > /boot/config/plugins/AuroraUnraid/updated.json
+  printf '{"from":"%s","to":"%s","time":%s}\n' "$from" "2026.12.09.0019" "$(date +%s)" > /boot/config/plugins/AuroraUnraid/updated.json
 fi
 cat > /usr/local/emhttp/plugins/AuroraUnraid/AuroraUnraid.page <<'AURORA_UNRAID_EOF'
 Menu="Buttons"
@@ -455,7 +456,7 @@ if (in_array(rtrim((string) parse_url($_SERVER['REQUEST_URI'] ?? '', PHP_URL_PAT
 <?php if ($auroraClasses): ?>
 <script>document.documentElement.classList.add(...<?= json_encode($auroraClasses) ?>);</script>
 <?php endif; ?>
-<?php if (substr('2026.11.12.0647', -4) === '-dev'): ?>
+<?php if (substr('2026.12.09.0019', -4) === '-dev'): ?>
 <?php // A dev build (version "...-dev", set by plugin/build.py) is installed: a "Dev" badge in the
       // top bar, linking to the settings, where the update channel goes back to stable. ?>
 <style id="aurora-dev-badge">
@@ -477,7 +478,7 @@ document.addEventListener('DOMContentLoaded', function () {
   var badge = document.createElement('a');
   badge.className = 'tp-dev-badge';
   badge.href = '/Settings/AuroraUnraidSettings';
-  badge.title = 'AuroraUnraid dev build 2026.11.12.0647: a test version, installed because the update channel is set to dev builds. Click to change it.';
+  badge.title = 'AuroraUnraid dev build 2026.12.09.0019: a test version, installed because the update channel is set to dev builds. Click to change it.';
   badge.innerHTML = '<i aria-hidden="true"></i><span>Aurora</span><b>Dev</b>';
   // Where it goes: with the sidebar shown, on its own line under Unraid's version (the version
   // row has room for the version and its update notice only); otherwise in
@@ -8453,6 +8454,73 @@ cat > /usr/local/emhttp/plugins/AuroraUnraid/scripts/enhance.js <<'AURORA_UNRAID
     document.addEventListener('visibilitychange', function () { if (!document.hidden) check(); });
   }
 
+  // Docker and VMs tabs: the page stays where it was when the list is loaded again. After an
+  // update, "Force update", start, stop and the like, Unraid empties the list and fills it
+  // anew; for a moment the page is short and the browser jumps to the top. Its dialogs also
+  // lock the page while open (sweetalert's "stop-scrolling"), which on phones sends the page to
+  // the top as well. So the spot the reader last scrolled to is kept (not changed while a
+  // dialog is open or a list is loading), and the page goes back to it once the list is drawn
+  // again. A touch, the wheel or a key press during that time leaves the page to the reader.
+  function keepListScroll() {
+    const list = document.getElementById('docker_list') || document.getElementById('kvm_list');
+    const jq = window.jQuery;
+    if (!list || !jq) return;
+    const LIST_URL = /DockerContainers\.php|VMMachines\.php/;
+    let kept = window.scrollY;
+    let loading = 0;
+    let restoring = 0;
+    let until = 0;
+    function dialogOpen() {
+      if (document.body.classList.contains('stop-scrolling')) return true;
+      const dialog = document.querySelector('.sweet-alert.showSweetAlert, .sweet-alert.visible');
+      return Boolean(dialog && dialog.offsetParent !== null);
+    }
+    function stop() {
+      if (restoring) cancelAnimationFrame(restoring);
+      restoring = 0;
+      until = 0;
+    }
+    function restore() {
+      // Tried on every frame for a short while: Unraid, the theme and FolderView draw the list in
+      // steps, and the page is only long enough again once they are done.
+      until = Date.now() + 2500;
+      if (restoring) return;
+      const step = function () {
+        restoring = 0;
+        if (!until || Date.now() > until) { until = 0; return; }
+        if (!loading && !dialogOpen() && Math.abs(window.scrollY - kept) > 2) {
+          const room = document.documentElement.scrollHeight - window.innerHeight;
+          if (room >= kept - 2) window.scrollTo(0, kept);
+        }
+        restoring = requestAnimationFrame(step);
+      };
+      restoring = requestAnimationFrame(step);
+    }
+    window.addEventListener('scroll', function () {
+      if (loading || until || dialogOpen()) return;
+      kept = window.scrollY;
+    }, { passive: true });
+    ['touchstart', 'wheel', 'keydown'].forEach(function (type) {
+      window.addEventListener(type, function () {
+        if (!until || dialogOpen()) return;
+        stop();
+        kept = window.scrollY;
+      }, { passive: true, capture: true });
+    });
+    jq(document).on('ajaxSend', function (event, xhr, settings) {
+      if (LIST_URL.test((settings && settings.url) || '')) loading++;
+    });
+    jq(document).on('ajaxComplete', function (event, xhr, settings) {
+      if (!LIST_URL.test((settings && settings.url) || '')) return;
+      loading = Math.max(0, loading - 1);
+      restore();
+    });
+    // When a dialog closes the page is unlocked; if it was sent to the top, it goes back.
+    new MutationObserver(function () {
+      if (!dialogOpen() && Math.abs(window.scrollY - kept) > 2) restore();
+    }).observe(document.body, { attributes: true, attributeFilter: ['class'] });
+  }
+
   // Dashboard, Docker tile: an orange dot on the icon of every container with an update ready,
   // running or not (issue #24). Unraid redraws the tile's chips on each refresh.
   function dashboardUpdates() {
@@ -10695,7 +10763,7 @@ cat > /usr/local/emhttp/plugins/AuroraUnraid/scripts/enhance.js <<'AURORA_UNRAID
 
   function start() {
     const info = pageInfo();
-    [function () { topBar(info); }, themeSwitch, function () { serverCard(info); }, function () { pageHeading(info); }, function () { folderViewBeta(info); }, function () { panelFavourites(info); }, function () { panelSearch(info); }, function () { usersPage(info); }, selectLists, lockState, docker, dockerPorts, vmViewSwitch, vmGroups, vmDetails, mainTables, arrayOperations, dashboardSummary, dashboardCharts, dashboardCpu, dashboardCores, dashboardContainers, dashboardUpdates, dockerUpdateWatch, dashboardDockerOrder, dashboardVmGroups, dashboardMemory, dashboardGpu, dashboardVmUsage, dashboardFans, diskLocationBays, sectionRows, externalLinkDialog, caOverlay, helpButton, navTitles, usageBar, navProgress, pluginRecheck, function () { toolText(info); }].forEach(function (enhancer) {
+    [function () { topBar(info); }, themeSwitch, function () { serverCard(info); }, function () { pageHeading(info); }, function () { folderViewBeta(info); }, function () { panelFavourites(info); }, function () { panelSearch(info); }, function () { usersPage(info); }, selectLists, lockState, docker, dockerPorts, vmViewSwitch, vmGroups, vmDetails, mainTables, arrayOperations, dashboardSummary, dashboardCharts, dashboardCpu, dashboardCores, dashboardContainers, dashboardUpdates, dockerUpdateWatch, keepListScroll, dashboardDockerOrder, dashboardVmGroups, dashboardMemory, dashboardGpu, dashboardVmUsage, dashboardFans, diskLocationBays, sectionRows, externalLinkDialog, caOverlay, helpButton, navTitles, usageBar, navProgress, pluginRecheck, function () { toolText(info); }].forEach(function (enhancer) {
       // One failing enhancer must not stop the others or the page's own scripts.
       try { enhancer(); } catch (error) { console.error('AuroraUnraid:', error); }
     });
@@ -25399,7 +25467,7 @@ cat > /boot/config/plugins/AuroraUnraid/stats.cron <<'AURORA_UNRAID_EOF'
 AURORA_UNRAID_EOF
 /usr/bin/php /usr/local/emhttp/plugins/AuroraUnraid/scripts/schedule.php
 echo ""
-echo "AuroraUnraid 2026.11.12.0647 is installed."
+echo "AuroraUnraid 2026.12.09.0019 is installed."
 echo "Settings: Settings > User Utilities > AuroraUnraid"
 echo ""
 ]]>
