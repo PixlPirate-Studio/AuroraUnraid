@@ -1930,6 +1930,73 @@
     document.addEventListener('visibilitychange', function () { if (!document.hidden) check(); });
   }
 
+  // Docker and VMs tabs: the page stays where it was when the list is loaded again. After an
+  // update, "Force update", start, stop and the like, Unraid empties the list and fills it
+  // anew; for a moment the page is short and the browser jumps to the top. Its dialogs also
+  // lock the page while open (sweetalert's "stop-scrolling"), which on phones sends the page to
+  // the top as well. So the spot the reader last scrolled to is kept (not changed while a
+  // dialog is open or a list is loading), and the page goes back to it once the list is drawn
+  // again. A touch, the wheel or a key press during that time leaves the page to the reader.
+  function keepListScroll() {
+    const list = document.getElementById('docker_list') || document.getElementById('kvm_list');
+    const jq = window.jQuery;
+    if (!list || !jq) return;
+    const LIST_URL = /DockerContainers\.php|VMMachines\.php/;
+    let kept = window.scrollY;
+    let loading = 0;
+    let restoring = 0;
+    let until = 0;
+    function dialogOpen() {
+      if (document.body.classList.contains('stop-scrolling')) return true;
+      const dialog = document.querySelector('.sweet-alert.showSweetAlert, .sweet-alert.visible');
+      return Boolean(dialog && dialog.offsetParent !== null);
+    }
+    function stop() {
+      if (restoring) cancelAnimationFrame(restoring);
+      restoring = 0;
+      until = 0;
+    }
+    function restore() {
+      // Tried on every frame for a short while: Unraid, the theme and FolderView draw the list in
+      // steps, and the page is only long enough again once they are done.
+      until = Date.now() + 2500;
+      if (restoring) return;
+      const step = function () {
+        restoring = 0;
+        if (!until || Date.now() > until) { until = 0; return; }
+        if (!loading && !dialogOpen() && Math.abs(window.scrollY - kept) > 2) {
+          const room = document.documentElement.scrollHeight - window.innerHeight;
+          if (room >= kept - 2) window.scrollTo(0, kept);
+        }
+        restoring = requestAnimationFrame(step);
+      };
+      restoring = requestAnimationFrame(step);
+    }
+    window.addEventListener('scroll', function () {
+      if (loading || until || dialogOpen()) return;
+      kept = window.scrollY;
+    }, { passive: true });
+    ['touchstart', 'wheel', 'keydown'].forEach(function (type) {
+      window.addEventListener(type, function () {
+        if (!until || dialogOpen()) return;
+        stop();
+        kept = window.scrollY;
+      }, { passive: true, capture: true });
+    });
+    jq(document).on('ajaxSend', function (event, xhr, settings) {
+      if (LIST_URL.test((settings && settings.url) || '')) loading++;
+    });
+    jq(document).on('ajaxComplete', function (event, xhr, settings) {
+      if (!LIST_URL.test((settings && settings.url) || '')) return;
+      loading = Math.max(0, loading - 1);
+      restore();
+    });
+    // When a dialog closes the page is unlocked; if it was sent to the top, it goes back.
+    new MutationObserver(function () {
+      if (!dialogOpen() && Math.abs(window.scrollY - kept) > 2) restore();
+    }).observe(document.body, { attributes: true, attributeFilter: ['class'] });
+  }
+
   // Dashboard, Docker tile: an orange dot on the icon of every container with an update ready,
   // running or not (issue #24). Unraid redraws the tile's chips on each refresh.
   function dashboardUpdates() {
@@ -4172,7 +4239,7 @@
 
   function start() {
     const info = pageInfo();
-    [function () { topBar(info); }, themeSwitch, function () { serverCard(info); }, function () { pageHeading(info); }, function () { folderViewBeta(info); }, function () { panelFavourites(info); }, function () { panelSearch(info); }, function () { usersPage(info); }, selectLists, lockState, docker, dockerPorts, vmViewSwitch, vmGroups, vmDetails, mainTables, arrayOperations, dashboardSummary, dashboardCharts, dashboardCpu, dashboardCores, dashboardContainers, dashboardUpdates, dockerUpdateWatch, dashboardDockerOrder, dashboardVmGroups, dashboardMemory, dashboardGpu, dashboardVmUsage, dashboardFans, diskLocationBays, sectionRows, externalLinkDialog, caOverlay, helpButton, navTitles, usageBar, navProgress, pluginRecheck, function () { toolText(info); }].forEach(function (enhancer) {
+    [function () { topBar(info); }, themeSwitch, function () { serverCard(info); }, function () { pageHeading(info); }, function () { folderViewBeta(info); }, function () { panelFavourites(info); }, function () { panelSearch(info); }, function () { usersPage(info); }, selectLists, lockState, docker, dockerPorts, vmViewSwitch, vmGroups, vmDetails, mainTables, arrayOperations, dashboardSummary, dashboardCharts, dashboardCpu, dashboardCores, dashboardContainers, dashboardUpdates, dockerUpdateWatch, keepListScroll, dashboardDockerOrder, dashboardVmGroups, dashboardMemory, dashboardGpu, dashboardVmUsage, dashboardFans, diskLocationBays, sectionRows, externalLinkDialog, caOverlay, helpButton, navTitles, usageBar, navProgress, pluginRecheck, function () { toolText(info); }].forEach(function (enhancer) {
       // One failing enhancer must not stop the others or the page's own scripts.
       try { enhancer(); } catch (error) { console.error('AuroraUnraid:', error); }
     });
