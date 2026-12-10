@@ -1,7 +1,7 @@
 // One page of the fake Unraid server, opened with Aurora off (cookie aurora_off) and on, with the
 // same clicks in both, and what differs between the two: script errors, containers and folders
-// listed and shown, text cut off, controls covered by something else, the page wider than the
-// window, time the browser is blocked, and requests repeated more often (a reload loop).
+// listed and shown, text cut off, state pills running out of their column, controls covered by
+// something else, the page wider than the window, time the browser is blocked, and requests repeated more often (a reload loop).
 import fs from 'node:fs';
 import path from 'node:path';
 import { createRequire } from 'node:module';
@@ -10,14 +10,18 @@ import { orderFiles } from './files.mjs';
 export const { chromium } = createRequire(import.meta.url)('playwright');
 export const ORIGIN = process.env.SIM_ORIGIN || 'http://127.0.0.1:8080';
 
-// In the page: what is on screen now. Elements are named by tag, a class and their text, so the
-// same element can be found in both runs.
+/**
+ * In the page: what is on screen now. Elements are named by tag, a class and their text, so the
+ * same element can be found in both runs.
+ */
 export function snapshot() {
+    /** A readable name for an element (tag, two classes, its text), the same in both runs. */
     const name = element => {
         const text = (element.innerText || element.value || element.title || element.getAttribute('aria-label') || '').trim().replace(/\s+/g, ' ').slice(0, 40);
         const cls = [...element.classList].filter(c => !/^(tp-|hover|active|focus)/.test(c)).slice(0, 2).join('.');
         return `${element.tagName.toLowerCase()}${cls ? '.' + cls : ''}${text ? ' "' + text + '"' : ''}`;
     };
+    /** True when an element takes up room on screen and is not hidden or transparent. */
     const visible = element => {
         if (!element.isConnected) return false;
         const rect = element.getBoundingClientRect();
@@ -34,7 +38,7 @@ export function snapshot() {
         folders: list ? list.querySelectorAll('tr.folder').length : 0,
         foldersShown: list ? [...list.querySelectorAll('tr.folder')].filter(visible).length : 0,
         pageOverflow: Math.max(0, document.scrollingElement.scrollWidth - innerWidth),
-        clipped: [], covered: [], offscreen: [], cutShare: {}, tableClipped: 0,
+        clipped: [], covered: [], offscreen: [], cutShare: {}, tableClipped: 0, spilled: [],
     };
     // A table wider than the box around it, where that box hides the rest.
     for (const table of content.querySelectorAll('table')) {
@@ -69,9 +73,23 @@ export function snapshot() {
         const textRight = Math.max(...[...range.getClientRects()].map(rect => rect.right));
         if (textRight > inner + 2) result.clipped.push(name(element));
     }
-    // Controls: covered by another element at their centre, or out of reach sideways. Only the
-    // part of a control its boxes let show counts (a folder hiding its second line of icons is
-    // the plugin's choice); out of reach means outside the window with no scrolling to it.
+    // Aurora's state pills (the Docker tab's status column, the state under a name) running past
+    // the right edge of their table cell into the next column, as the compose stack line did (#37).
+    for (const pill of content.querySelectorAll('td .tp-pill, td .inner > span.state')) {
+        if (!visible(pill)) continue;
+        const cell = pill.closest('td');
+        // Not in a strip that scrolls sideways inside its cell (FolderView3's "scroll" preview):
+        // which of its members are scrolled out of view is the plugin's layout, not a spill.
+        let strip = pill.parentElement;
+        while (strip && strip !== cell && !(/(auto|scroll)/.test(getComputedStyle(strip).overflowX) && strip.scrollWidth > strip.clientWidth + 2)) strip = strip.parentElement;
+        if (strip && strip !== cell) continue;
+        if (pill.getBoundingClientRect().right > cell.getBoundingClientRect().right + 2) result.spilled.push(name(pill));
+    }
+    /**
+     * Controls: covered by another element at their centre, or out of reach sideways. Only the
+     * part of a control its boxes let show counts (a folder hiding its second line of icons is
+     * the plugin's choice); out of reach means outside the window with no scrolling to it.
+     */
     const scrollable = value => /(auto|scroll)/.test(value);
     const atEnd = document.scrollingElement.scrollTop + innerHeight >= document.scrollingElement.scrollHeight - 2;
     const controls = [...content.querySelectorAll('button, a[href], a[onclick], input:not([type=hidden]), select, .switch-button-background, [role=button], [role=tab]')].filter(visible).slice(0, 800);
@@ -117,10 +135,14 @@ export function snapshot() {
     return result;
 }
 
+/** Counts one more of key in map. */
 const bump = (map, key) => map.set(key, (map.get(key) || 0) + 1);
+/** A request's path on the fake server, or the host name for requests elsewhere. */
 const endpoint = url => { const u = new URL(url); return u.origin === ORIGIN ? u.pathname : u.host; };
 
-// Opens the page once and runs the steps. page: { path, cookies, viewport, ready(), steps: [{ name, run(tab), wait }] }.
+/**
+ * Opens the page once and runs the steps. page: { path, cookies, viewport, ready(), steps: [{ name, run(tab), wait }] }.
+ */
 export async function visit(browser, page, auroraOn, shotDir, label) {
     const context = await browser.newContext({ viewport: page.viewport || { width: 1440, height: 900 } });
     const cookies = { ...(page.cookies || {}), ...(auroraOn ? {} : { aurora_off: '1' }) };
@@ -180,6 +202,10 @@ export async function visit(browser, page, auroraOn, shotDir, label) {
     if (page.files) {
         await tab.waitForTimeout(1500);
         const volatile = /(id|Id|At|at|time|Time|revision|stamp|nonce|hash|token)$/;
+        /**
+         * Removes keys that change on every run (ids, times, tokens) from saved data, so only real
+         * differences remain.
+         */
         const strip = value => Array.isArray(value) ? value.map(strip) : value && typeof value === 'object'
             ? Object.fromEntries(Object.entries(value).filter(([key]) => !volatile.test(key)).map(([key, item]) => [key, strip(item)])) : value;
         result.files = Object.fromEntries(Object.entries(orderFiles()).filter(([key]) => !/diagnostics|security|audit/.test(key)).map(([key, text]) => {
@@ -191,7 +217,9 @@ export async function visit(browser, page, auroraOn, shotDir, label) {
     return result;
 }
 
-// What Aurora changes for the worse. Returns a list of problems ([] = fine).
+/**
+ * What Aurora changes for the worse. Returns a list of problems ([] = fine).
+ */
 export function compare(alone, aurora, page = {}) {
     const problems = [];
     if (alone.ready === null) return ['the page never got ready without Aurora (case out of date?)'];
@@ -223,19 +251,27 @@ export function compare(alone, aurora, page = {}) {
         if (step.blocked > base.blocked * (page.blockedFactor || 1.5) + (page.blockedAllowance || 300)) problems.push(at + `blocked ${step.blocked} ms instead of ${base.blocked} ms`);
         if (step.pageOverflow > base.pageOverflow + 2) problems.push(at + `page ${step.pageOverflow} px wider than the window`);
         if (step.tableClipped > base.tableClipped + 2) problems.push(at + `table cut off by ${step.tableClipped} px`);
+        /** The items of a list that this step has and the baseline does not. */
         const fresh = key => (step[key] || []).filter(item => !(base[key] || []).includes(item));
         const clipped = fresh('clipped');
         if (clipped.length) problems.push(at + `${clipped.length} texts cut off: ` + clipped.slice(0, 4).join(', '));
+        const spilled = fresh('spilled');
+        if (spilled.length) problems.push(at + `${spilled.length} state pills past their column: ` + spilled.slice(0, 4).join(', '));
         const covered = fresh('covered');
         if (covered.length) problems.push(at + `${covered.length} controls covered: ` + covered.slice(0, 4).join(', '));
-        // Cut off as far as without Aurora (to a twentieth of its width) is not worse.
-        const offscreen = fresh('offscreen').filter(item => !(item in (base.cutShare || {})) || step.cutShare[item] < base.cutShare[item] - 0.05);
+        // Cut off as far as without Aurora (to a tenth of its width) is not worse. A tenth: what
+        // the plugin itself cuts mid-word (FolderView Plus's folder status next to a wide
+        // preview, since its 2026.11.12.06) loses a few pixels more in Aurora's wider font,
+        // 6 % of a 60 px label; a twentieth failed on that.
+        const offscreen = fresh('offscreen').filter(item => !(item in (base.cutShare || {})) || step.cutShare[item] < base.cutShare[item] - 0.1);
         if (offscreen.length) problems.push(at + `${offscreen.length} controls outside the window: ` + offscreen.slice(0, 4).join(', '));
     });
     return problems;
 }
 
-// reset(): puts the server back to the case's start (plugins remember open folders and more).
+/**
+ * reset(): puts the server back to the case's start (plugins remember open folders and more).
+ */
 export async function compareCase(browser, page, shotDir, label, reset = () => {}) {
     reset();
     const alone = await visit(browser, page, false, shotDir, label);
@@ -244,4 +280,5 @@ export async function compareCase(browser, page, shotDir, label, reset = () => {
     return { alone, aurora, problems: compare(alone, aurora, page) };
 }
 
+/** Creates the directory when one is given, and returns it. */
 export function ensureDir(dir) { if (dir) fs.mkdirSync(dir, { recursive: true }); return dir; }

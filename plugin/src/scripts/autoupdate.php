@@ -4,13 +4,18 @@
 // the settings page (scripts/schedule.php writes that entry).
 // When "Automatic updates" is on, it installs the newest GitHub release if it is newer than
 // the installed version, the same way the settings page's "Update now" button does. Either way
-// Unraid shows a notification (a warning when it failed); after an update, the next webGUI page
+// Unraid shows a notification (a warning when it failed), as far as "Update notifications"
+// (autoupdate_notify: all, failed, none) allows; after an update, the next webGUI page
 // also shows what changed (the install script's updated.json, marked here as automatic).
 // The outcome of the last check is kept in /var/lib/auroraunraid/autoupdate.json for that page.
 require '/usr/local/emhttp/plugins/AuroraUnraid/include/UpdateLib.php';
 
 const STATUS_FILE = '/var/lib/auroraunraid/autoupdate.json';
 
+/**
+ * Records the outcome of this run for the settings page and the system log, prints it and exits
+ * (status 1 when the update failed).
+ */
 function finish(string $result, string $message, string $version = ''): void
 {
     @mkdir(dirname(STATUS_FILE), 0755, true);
@@ -21,8 +26,16 @@ function finish(string $result, string $message, string $version = ''): void
     exit($result === 'failed' ? 1 : 0);
 }
 
+/**
+ * Sends an Unraid notification about this run, unless "Update notifications" (autoupdate_notify)
+ * leaves this kind out.
+ */
 function notify(string $subject, string $description, string $level): void
 {
+    $wanted = aurora_setting('autoupdate_notify');
+    if ($wanted === 'none' || ($wanted === 'failed' && $level !== 'warning')) {
+        return;
+    }
     $notify = '/usr/local/emhttp/webGui/scripts/notify';
     if (is_executable($notify)) {
         exec($notify . ' -e ' . escapeshellarg('AuroraUnraid') . ' -s ' . escapeshellarg($subject)
@@ -37,7 +50,7 @@ if (!$lock || !flock($lock, LOCK_EX | LOCK_NB)) {
 }
 
 if (aurora_setting('autoupdate') !== 'yes') {
-    finish('off', 'Automatic updates are turned off.');
+    finish('off', aurora_t('Automatic updates are turned off.'));
 }
 
 $installed = aurora_installed_version();
@@ -47,7 +60,7 @@ if (isset($latest['error'])) {
 }
 $available = $latest['version'];
 if (strcmp($available, $installed) <= 0) {
-    finish('current', "Up to date ($installed).", $installed);
+    finish('current', aurora_t('Up to date ({0}).', $installed), $installed);
 }
 
 // The exact release that was found, not the "latest" address (see aurora_latest_release()).
@@ -59,9 +72,9 @@ if (aurora_installed_version() === $available) {
         $record['automatic'] = true;
         @file_put_contents($marker, json_encode($record) . "\n");
     }
-    notify('AuroraUnraid updated', "Updated automatically from $installed to $available. Open the webGUI to see what changed.", 'normal');
-    finish('updated', "Updated from $installed to $available.", $available);
+    notify(aurora_t('AuroraUnraid updated'), aurora_t('Updated automatically from {0} to {1}. Open the webGUI to see what changed.', $installed, $available), 'normal');
+    finish('updated', aurora_t('Updated from {0} to {1}.', $installed, $available), $available);
 }
 exec('/usr/bin/logger -t auroraunraid ' . escapeshellarg('automatic update: plugin install said: ' . trim(implode(' ', array_slice($output, -6)))));
-notify('AuroraUnraid update failed', "Version $available could not be installed automatically.", 'warning');
-finish('failed', "Installing $available failed: " . trim(implode(' ', array_slice($output, -3))), $installed);
+notify(aurora_t('AuroraUnraid update failed'), aurora_t('Version {0} could not be installed automatically.', $available), 'warning');
+finish('failed', aurora_t('Installing {0} failed: {1}', $available, trim(implode(' ', array_slice($output, -3)))), $installed);

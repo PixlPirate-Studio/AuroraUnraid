@@ -161,6 +161,7 @@
     --tp-input-border: #d7dbe3;
     --tp-primary: #2563eb;
     --tp-primary-ii: #06b6d4;
+    --tp-gradient-end: #0b7fa0;
     --tp-primary-soft: rgba(37, 99, 235, 0.1);
     --tp-tab-active: #ffffff;
     --tp-primary-text: #ffffff;
@@ -235,7 +236,10 @@
 :root:is(.Theme--black, .Theme--white) {
     --tp-font-body: "Inter", system-ui, -apple-system, "Segoe UI", sans-serif;
     --tp-font-heading: "Space Grotesk", var(--tp-font-body);
-    --tp-gradient: linear-gradient(135deg, var(--tp-primary), var(--tp-primary-ii));
+    /* The accent gradient carries button text (--tp-primary-text), so it ends in
+       --tp-gradient-end where --tp-primary-ii would be too light behind that text (White:
+       white text on cyan). */
+    --tp-gradient: linear-gradient(135deg, var(--tp-primary), var(--tp-gradient-end, var(--tp-primary-ii)));
     --tp-r-sm: 8px;
     --tp-r-md: 12px;
     --tp-r-full: 999px;
@@ -453,8 +457,15 @@
     }
 
     /* Unraid's newer components bring their own system-font stack. */
-    .unapi,
-    .unapi :where(button, input, select, textarea) {
+    .unapi {
+        font-family: var(--tp-font-body);
+    }
+
+    /* Their controls, at the weight of Unraid's own reset there (one class and the element):
+       plugins such as StaXX put `unapi` on their page and style their controls with two
+       classes, which must win. StaXX's Compose editor draws its text in a monospace layer over
+       the textarea, so a textarea in Aurora's font put the caret in the wrong place (#39). */
+    :where(&) .unapi :is(button, input, select, textarea) {
         font-family: var(--tp-font-body);
     }
 
@@ -481,6 +492,78 @@
        ====================================================================== */
     #header {
         color: var(--tp-header-text);
+    }
+
+    /* Unraid 7.4 and newer draw the whole header as one component, <unraid-header>, a grid of
+       logo block, licence line, and server name with its buttons. Aurora lays these out in one
+       row, as it did with the separate header elements of Unraid 7.2 / 7.3: the logo first,
+       everything else at the right end (#36). The rules for each part list both versions. */
+    #header.unraid-consolidated-header {
+        --unraid-header-inset: 0px;
+        --unraid-header-padding-block: 0px;
+        /* Unraid stretches the items; the sidebar toggle and breadcrumb stay centred. */
+        align-items: center;
+    }
+
+    #header.unraid-consolidated-header > unraid-header {
+        flex: 1 1 auto;
+        width: auto;
+        min-width: 0;
+    }
+
+    #header #UnraidHeader {
+        display: flex;
+        align-items: center;
+        justify-content: flex-end;
+        gap: 1.2rem;
+    }
+
+    /* The logo block takes the free space, so the rest sits at the right end. Unraid's own
+       placement of the parts (grid areas, the licence line pinned to the top, the version
+       nudged down, and below 640px the blocks dissolved into the grid) is undone. */
+    #header #UnraidHeader > :is(.uh-logo-block, .uh-nav-right) {
+        display: flex;
+        align-self: center;
+    }
+
+    #header #UnraidHeader > .uh-meta-right {
+        align-self: center;
+    }
+
+    #header #UnraidHeader > .uh-logo-block {
+        flex: 1 1 auto;
+        justify-content: flex-start;
+        min-width: 0;
+    }
+
+    #header #UnraidHeader .uh-version {
+        top: 0;
+    }
+
+    /* Aurora's dev badge and dark / light switch (enhance.js), then the licence line, then the
+       server name and buttons. */
+    #UnraidHeader > :is(.tp-dev-badge, .tp-theme-switch) {
+        order: 1;
+    }
+
+    #UnraidHeader > .uh-meta-right {
+        order: 2;
+    }
+
+    #UnraidHeader > .uh-nav-right {
+        order: 3;
+    }
+
+    /* Aurora draws the banner fade itself (Display Settings, "Show banner background color
+       fade"). */
+    #UnraidHeader > .unraid-banner-gradient-layer {
+        display: none;
+    }
+
+    /* Until the component has loaded, Unraid shows a placeholder laid out as its own header;
+       hidden, so the logo does not jump into Aurora's place a moment later. */
+    #header .unraid-header-boot {
+        visibility: hidden;
     }
 
     #menu {
@@ -1136,16 +1219,122 @@
         letter-spacing: -0.01em;
     }
 
+    /* Community Applications' buttons: on the app cards ("Info", "Support", "Install" /
+       "Actions"; "Docker Hub", "Similar") and in the app panel ("Install", "Support", "Pin App",
+       "All Apps", "Profile", "Favourite", "CLOSE", ...). The released Community Applications
+       paints them with a glossy two-way gradient, a 15px corner and an orange hover, the
+       newest with a grey tint and orange / red action buttons, and both set the text colour
+       with !important. They now look exactly like the theme's other buttons (see "Buttons"):
+       the same variables, border, pill, font, size and hover. Like those they do not move on
+       hover. Only looks are set here; where Community Applications places a button stays. */
     .caButton {
-        border: 1px solid var(--tp-input-border);
+        padding: 8px 16px;
+        border: var(--button-border);
         border-radius: var(--tp-r-full);
+        color: var(--button-text-color) !important;
+        background: var(--button-background) !important;
+        background-size: auto;
+        box-shadow: none;
         font-family: var(--tp-font-heading);
+        font-size: 1.2rem;
         font-weight: 600;
+        line-height: 1.6rem;
+        letter-spacing: 0;
+        text-decoration: none;
+        text-transform: none;
+        transition: box-shadow 0.35s var(--tp-ease), border-color 0.35s var(--tp-ease), color 0.35s var(--tp-ease);
     }
 
     .caButton:hover {
         border-color: var(--tp-primary);
+        color: var(--hover-button-text-color) !important;
+        background: var(--hover-button-background) !important;
+        box-shadow: var(--tp-shadow-sm);
+    }
+
+    /* The label is often a link or span inside the button, which Community Applications
+       colours on its own. */
+    .caButton :is(a, span) {
+        color: inherit !important;
+        text-decoration: none;
+    }
+
+    .caButton:focus-visible {
+        outline: 2px solid var(--tp-primary);
+        outline-offset: 2px;
+    }
+
+    /* The app's main action ("Install", or "Actions" when there are several) takes the theme's
+       primary style, as "Check" / "Start" on Main's Array Operation cards (.tp-op-primary): the
+       accent gradient with a glow, and on hover the outline of the theme's other buttons.
+       On the cards that is .actionsButton (not Docker Hub's "Similar"), in the newest
+       Community Applications .infoButtonAction; in the app panel .actionsPopup, and in the
+       newest one's sticky row (where .actionsPopup is every action) only .actionsInstall. */
+    :is(.actionsButton:not(.similarSearch), .infoButtonAction, .actionsPopup:not(.popupStickyActions > *),
+        .popupStickyActions > .actionsInstall).caButton:not(:hover) {
+        border-color: transparent;
         color: var(--tp-primary-text) !important;
+        background: var(--tp-gradient) !important;
+        box-shadow: 0 10px 22px -14px var(--tp-primary);
+    }
+
+    /* On a card the buttons sit in one row with a small gap. The row stays a block: the type,
+       favourite and pin icons in it are floated right. */
+    .ca_bottomLine .caButton {
+        margin: 0 0.6rem 0 0;
+        vertical-align: middle;
+    }
+
+    /* Community Applications places the row right under the card's category line, sized for its
+       own smaller buttons: these taller ones touched the text above and left twice the gap to
+       the description. In the released Community Applications the row moves down to sit midway
+       between the two (the coming one has no category line and is already centred:
+       .tp-ca-fixed). The type, favourite and pin icons at the row's right are as tall as the
+       buttons, so their symbols line up with the button text. */
+    &:not(.tp-ca-fixed) .ca_bottomLine {
+        translate: 0 1rem;
+    }
+
+    .ca_bottomLine > span {
+        padding-top: 0;
+        line-height: 3.4rem;
+    }
+
+    /* The app panel's header in the released Community Applications: the name, author and
+       buttons sit in a box placed over a header of a fixed height, so buttons that wrap (a
+       phone, a long translation) piled up without a gap and ran into the description below.
+       Here the header grows with its content and wrapped buttons keep a gap, which is what the
+       coming Community Applications does itself (left alone: .tp-ca-fixed). */
+    &:not(.tp-ca-fixed) .ca_popupIconArea {
+        display: flex;
+        align-items: flex-start;
+        gap: 1.6rem;
+        height: auto;
+        min-height: 15.5rem;
+    }
+
+    &:not(.tp-ca-fixed) .ca_popupIconArea > .popupIcon {
+        flex: none;
+    }
+
+    &:not(.tp-ca-fixed) .ca_popupIconArea > .popupInfo {
+        position: static;
+        display: flex;
+        flex: 1;
+        flex-wrap: wrap;
+        align-items: center;
+        gap: 0.6rem 1rem;
+        min-width: 0;
+        padding-top: 3rem;
+    }
+
+    &:not(.tp-ca-fixed) .ca_popupIconArea > .popupInfo > :is(.popupName, .popupAuthorMain, .popupMaintainerLine, .ca_red) {
+        flex-basis: 100%;
+        margin-block: 0;
+    }
+
+    &:not(.tp-ca-fixed) .ca_popupIconArea > .popupInfo > .caButton {
+        margin: 0;
     }
 
     /* ======================================================================
@@ -1416,6 +1605,9 @@
     }
 
     table.dashboard .tile-header-main {
+        /* Chinese, Japanese and Korean headings stay in one piece ("接口" broke into two lines
+           beside the Interface tile's select lists); other languages break at spaces as before. */
+        word-break: keep-all;
         margin: 0 0 0.4rem;
         color: var(--tp-text);
         font: 600 1.6rem/1.2 var(--tp-font-heading);
@@ -1961,7 +2153,7 @@
         font: 600 0.95rem/1.8rem var(--tp-font-heading);
         letter-spacing: 0.08em;
         text-transform: uppercase;
-        content: "Array";
+        content: var(--tp-t-array, "Array");
         pointer-events: none;
     }
 
@@ -2308,6 +2500,30 @@
         text-align: left;
     }
 
+    /* A plugin's description (its README) may hold text that cannot wrap, such as a long web
+       address, or a wide image, code block or table. The list then grew wider than its frame,
+       and the "Uninstall" column with the Remove button was cut off at the right. Such text
+       wraps anywhere, and wide parts are kept to the column. */
+    table.plugins td:nth-child(2) {
+        overflow-wrap: anywhere;
+    }
+
+    table.plugins .desc_readmore :is(img, video, iframe) {
+        max-width: min(100%, 48rem);
+        height: auto;
+    }
+
+    table.plugins .desc_readmore :is(pre, code) {
+        white-space: pre-wrap;
+        overflow-wrap: anywhere;
+    }
+
+    table.plugins .desc_readmore table {
+        display: block;
+        max-width: 100%;
+        overflow-x: auto;
+    }
+
     /* Long text blocks across the webGUI read better left-aligned than justified. */
     p:where(:not(.unapi *)) {
         text-align: left;
@@ -2342,7 +2558,10 @@
     /* ======================================================================
        Apps tab search bar
        ====================================================================== */
-    .searchArea {
+    /* Not for Community Applications 2026.11 and newer (tp-ca-fixed): its search row overlaps
+       the top of the menu's column, and with this padding and background it hid the menu's
+       icon there (#41). */
+    &:not(.tp-ca-fixed) .searchArea {
         align-items: center;
         padding-top: 0.8rem;
         padding-bottom: 0.8rem;
@@ -2368,6 +2587,12 @@
 
     .searchSubmit {
         color: var(--tp-muted);
+    }
+
+    /* Community Applications: the "DockerHub" / "Apps" switch keeps a 1rem bottom margin from
+       Community Applications, which pushed it above the middle of the search bar. */
+    .searchArea > :is(.dockerSearch, .templateSearch) {
+        margin-bottom: 0;
     }
 
     /* ======================================================================
@@ -2410,7 +2635,7 @@
     }
 
     #tblDiskLocation .dl-group-wrap > div:first-child:before {
-        content: "Group ";
+        content: var(--tp-t-group, "Group") " ";
     }
 
     #tblDiskLocation .grid-container {
@@ -2419,11 +2644,11 @@
     }
 
     #tblDiskLocation .grid-container > div,
-    #tblDiskLocation .flex-container-layout_h {
+    #tblDiskLocation :is(.flex-container-layout_h, .flex-container-layout_v) {
         margin: 0;
     }
 
-    #tblDiskLocation .flex-container-layout_h > div {
+    #tblDiskLocation :is(.flex-container-layout_h, .flex-container-layout_v) > div {
         box-sizing: border-box;
         display: flex;
         flex-direction: row;
@@ -2441,13 +2666,24 @@
         transition: transform 0.35s var(--tp-ease), border-color 0.35s var(--tp-ease), box-shadow 0.35s var(--tp-ease);
     }
 
-    #tblDiskLocation .flex-container-layout_h > div:hover {
+    #tblDiskLocation :is(.flex-container-layout_h, .flex-container-layout_v) > div:hover {
         border-color: var(--tp-primary);
         box-shadow: var(--tp-shadow-sm);
         transform: translateY(-1px);
     }
 
-    #tblDiskLocation .flex-container-middle_h {
+    /* Bays of a group with standing drives ("vertical" tray direction): the same card, standing,
+       with the state dot above the bay number (#42) */
+    #tblDiskLocation .flex-container-layout_v > div {
+        flex-direction: column;
+        justify-content: center;
+        gap: 0.4rem;
+        width: 4.8rem !important;
+        height: 6rem !important;
+        padding: 0.6rem 0;
+    }
+
+    #tblDiskLocation :is(.flex-container-middle_h, .flex-container-middle_v) {
         display: none;
     }
 
@@ -2471,33 +2707,33 @@
     /* Empty bays fade back; bays with a drive take the colour of its state (the colours of the
        bay's orbs, listed by enhance.js in data-tp-orbs; without page enhancements the bays keep
        the plugin's look). */
-    #tblDiskLocation .flex-container-layout_h > div[data-tp-orbs~="grey"] {
+    #tblDiskLocation :is(.flex-container-layout_h, .flex-container-layout_v) > div[data-tp-orbs~="grey"] {
         opacity: 0.55;
     }
 
-    #tblDiskLocation .flex-container-layout_h > div[data-tp-orbs~="grey"] .flex-container-end b {
+    #tblDiskLocation :is(.flex-container-layout_h, .flex-container-layout_v) > div[data-tp-orbs~="grey"] .flex-container-end b {
         color: var(--tp-muted);
         font-weight: 500;
     }
 
-    #tblDiskLocation .flex-container-layout_h > div[data-tp-orbs~="green"] {
+    #tblDiskLocation :is(.flex-container-layout_h, .flex-container-layout_v) > div[data-tp-orbs~="green"] {
         border-color: var(--tp-success-text);
         background: color-mix(in srgb, var(--tp-success-bg) 70%, var(--tp-subtle)) !important;
     }
 
-    #tblDiskLocation .flex-container-layout_h > div[data-tp-orbs~="yellow"] {
+    #tblDiskLocation :is(.flex-container-layout_h, .flex-container-layout_v) > div[data-tp-orbs~="yellow"] {
         border-color: var(--tp-warn-text);
         background: color-mix(in srgb, var(--tp-warn-bg) 80%, var(--tp-subtle)) !important;
         box-shadow: 0 0 0 3px color-mix(in srgb, var(--tp-warn-text) 18%, transparent);
     }
 
-    #tblDiskLocation .flex-container-layout_h > div[data-tp-orbs~="red"] {
+    #tblDiskLocation :is(.flex-container-layout_h, .flex-container-layout_v) > div[data-tp-orbs~="red"] {
         border-color: var(--tp-danger);
         background: color-mix(in srgb, var(--tp-danger-soft) 100%, var(--tp-subtle)) !important;
         box-shadow: 0 0 0 3px var(--tp-danger-soft);
     }
 
-    #tblDiskLocation .flex-container-layout_h > div[data-tp-orbs~="blue"] {
+    #tblDiskLocation :is(.flex-container-layout_h, .flex-container-layout_v) > div[data-tp-orbs~="blue"] {
         border-color: var(--tp-primary);
         background: color-mix(in srgb, var(--tp-primary-soft) 100%, var(--tp-subtle)) !important;
     }
@@ -4380,8 +4616,10 @@
         -webkit-box-orient: vertical;
     }
 
-    /* Community Applications: its search button as a round button next to the field. */
-    .searchAreaHolder #searchFilter .searchSubmit {
+    /* Community Applications: its search button as a round button next to the field. Not in
+       Modern App Store's view (body.asga-active), which draws field and button as one joined
+       control of its own height; a round button beside that field did not fit it (#41). */
+    &:not(.tp-ca-fixed) body:not(.asga-active) .searchAreaHolder #searchFilter .searchSubmit {
         display: grid !important;
         place-items: center;
         width: 4rem !important;
@@ -4395,35 +4633,80 @@
         cursor: pointer;
     }
 
-    .searchAreaHolder #searchFilter .searchSubmit:hover {
+    &:not(.tp-ca-fixed) body:not(.asga-active) .searchAreaHolder #searchFilter .searchSubmit:hover {
         border-color: var(--tp-primary);
         color: var(--tp-primary);
     }
 
     /* Community Applications: search field and button in one row at every width (the button
        used to wrap under the field). */
-    .searchAreaHolder #searchFilter {
+    &:not(.tp-ca-fixed) body:not(.asga-active) .searchAreaHolder #searchFilter {
         display: flex !important;
         align-items: center;
         gap: 0.6rem;
     }
 
-    .searchAreaHolder #searchFilter .searchSubmit {
+    &:not(.tp-ca-fixed) body:not(.asga-active) .searchAreaHolder #searchFilter .searchSubmit {
         position: static !important;
         flex: none;
         margin-left: 0 !important;
     }
 
+    /* Community Applications 2026.11 and newer pins its search bar, menu and app grid to the
+       window. enhance.js (caLayout) marks the root and tells it where Aurora's heading ends
+       (--ca-header-image-height) and where the content's edges are; here its parts are kept
+       between those edges, clear of Aurora's sidebar (#41). */
+    /* Aurora's search field is a little taller than Community Applications' own, so the menu
+       starts 0.8rem lower and its icon stays clear of the field. */
+    &.tp-ca-fixed {
+        --ca-menu-top-offset: 4.8rem;
+    }
+
+    &.tp-ca-fixed .searchAreaHolder {
+        right: var(--tp-ca-right, 0);
+        left: var(--tp-ca-left, 1rem);
+    }
+
+    &.tp-ca-fixed .ca_display_area {
+        right: var(--tp-ca-right, 0);
+        left: var(--tp-ca-left, 0);
+    }
+
+    /* Modern App Store (its view on: body.asga-active) takes the menu out of its pinned place
+       and moves it down from where the content starts, by Community Applications' own offset.
+       That assumes Unraid's header above the content; here the offset is worked out from where
+       the content really starts, so the menu's first entry lines up with the first row of
+       cards as the plugin means it to (13rem: Community Applications' 4rem to the menu plus
+       the plugin's 9rem down to the cards). */
+    &.tp-ca-fixed body.asga-active .menuItems.menuAdjust {
+        top: calc(var(--ca-header-image-height) + 13rem - var(--tp-ca-content-top, 0px));
+    }
+
+    /* Modern App Store's view on the released Community Applications (search bar in the page's
+       flow): the plugin lifts the category menu up beside the search bar, by distances worked
+       out for a page that starts with that bar. Aurora's page heading in between ended up under
+       the menu's first entry, so it is left out there; the top bar and the menu still say where
+       you are (#41). Also while that view loads (the plugin sets asga-pre on the root before
+       the page is drawn), so the heading does not show for a moment and then go. */
+    &.tp-on-apps:not(.tp-ca-fixed) body.asga-active #displaybox > .tp-heading,
+    &.tp-on-apps:not(.tp-ca-fixed).asga-pre #displaybox > .tp-heading {
+        display: none;
+    }
+
     /* Community Applications: on wide screens the search bar sits centred in the page title's row,
        as a frosted pill; it still sticks to the top when scrolling. Its holder takes no room,
-       so the title moves up beside it. */
+       so the title moves up beside it.
+       Not with the Modern App Store plugin installed (tp-modern-appstore, set by enhance.js):
+       it sets the bar's margins itself and places its switch and buttons against the bar's
+       right end, which pushed the pill over the heading and the controls on top of each
+       other; the bar keeps Community Applications' own full-width place then (#41). */
     @media (min-width: 1200px) {
-        .searchAreaHolder {
+        &:not(.tp-ca-fixed, .tp-modern-appstore) .searchAreaHolder {
             top: -2.3rem !important;
             height: 0;
         }
 
-        .searchAreaHolder .searchArea {
+        &:not(.tp-ca-fixed, .tp-modern-appstore) .searchAreaHolder .searchArea {
             position: relative;
             top: 3.1rem;
             justify-content: center;
@@ -4439,7 +4722,7 @@
             -webkit-backdrop-filter: blur(12px);
         }
 
-        .searchAreaHolder .searchArea > :is(#maxPerPage, .category) {
+        &:not(.tp-ca-fixed, .tp-modern-appstore) .searchAreaHolder .searchArea > :is(#maxPerPage, .category) {
             margin: 0 !important;
         }
     }
@@ -4906,7 +5189,7 @@
 
     /* Apps page only (tp-on-apps): a :has() on every div is checked again on each change of any
        page, which made busy pages (FolderView Plus's Docker list) slow. */
-    &.tp-on-apps div:has(> .tp-ca-badge, > [class*=CardBackground]:not(.favCardBackground)) > .ca_holder .homespotlightIconArea {
+    &.tp-on-apps div:has(> .tp-ca-badge, > [class*=CardBackground]:not(.favCardBackground, .dockerCardBackground)) > .ca_holder .homespotlightIconArea {
         top: 4.8rem;
     }
 
@@ -4942,7 +5225,7 @@
         font-size: 1.05rem;
         font-weight: 600;
         letter-spacing: 0.06em;
-        content: "SPOTLIGHT";
+        content: var(--tp-t-spotlight, "SPOTLIGHT");
     }
 
     /* Community Applications: the "Installed", "Official", "Limetech", "Beta" corner ribbons as
@@ -4977,8 +5260,10 @@
     }
 
     /* The pill ignores the pointer, so its wrapper is hovered exactly while the card is; no
-       :has(... :hover), which made the browser recheck the page on every pointer move. */
-    &.tp-on-apps div:hover > [class*=CardBackground]:not(.favCardBackground) {
+       :has(... :hover), which made the browser recheck the page on every pointer move.
+       A Docker Hub search card's text areas are called dockerCardBackground; moved, they were
+       painted over the card's buttons, so "Docker Hub", "Similar" and "Install" took no clicks. */
+    &.tp-on-apps div:hover > [class*=CardBackground]:not(.favCardBackground, .dockerCardBackground) {
         transform: translateY(-3px);
     }
 
@@ -5654,7 +5939,7 @@
 
         /* Community Applications: on a phone its search button wrapped under the search field
            and hung over the page heading. Field and button stay in one row. */
-        .searchAreaHolder #searchFilter {
+        &:not(.tp-ca-fixed) body:not(.asga-active) .searchAreaHolder #searchFilter {
             display: flex !important;
             flex: 1 1 auto;
             align-items: center;
@@ -5664,13 +5949,13 @@
             max-width: calc(100vw - 6.4rem);
         }
 
-        .searchAreaHolder #searchFilter .awesomplete {
+        &:not(.tp-ca-fixed) body:not(.asga-active) .searchAreaHolder #searchFilter .awesomplete {
             flex: 1 1 auto;
             width: auto !important;
             min-width: 0;
         }
 
-        .searchAreaHolder #searchFilter .searchSubmit {
+        &:not(.tp-ca-fixed) body:not(.asga-active) .searchAreaHolder #searchFilter .searchSubmit {
             position: static !important;
             display: grid !important;
             flex: none;
@@ -5687,7 +5972,7 @@
         /* Below the Apps tab's search bar (enhance.js marks the heading; a body:has() rule for
            this made every change on a page with a heading re-check the whole document, and
            Unraid's readmore on a phone's Docker list took half a minute). */
-        #displaybox .tp-heading.tp-heading-below-search {
+        &:not(.tp-ca-fixed) #displaybox .tp-heading.tp-heading-below-search {
             margin-top: 2.4rem;
         }
 
@@ -5720,7 +6005,7 @@
        marked text-gray-950) in the accent, a reboot it still needs ("Reboot to Update", yellow)
        in amber. Newer Unraid releases render a <button>, older ones a span; Unraid's own icon
        and text give way to the theme's icon. */
-    #header unraid-header-os-version :is(.header-update-status, span[role="button"]:not([aria-haspopup])) {
+    #header :is(unraid-header-os-version, .uh-version) :is(.header-update-status, span[role="button"]:not([aria-haspopup])) {
         display: inline-flex;
         flex: none;
         align-items: center;
@@ -5751,30 +6036,30 @@
         transition: filter 0.2s, transform 0.2s;
     }
 
-    #header unraid-header-os-version :is(.header-update-status, span[role="button"]:not([aria-haspopup])).text-gray-950 {
+    #header :is(unraid-header-os-version, .uh-version) :is(.header-update-status, span[role="button"]:not([aria-haspopup])).text-gray-950 {
         border-color: transparent;
         color: #ffffff;
         background: var(--tp-gradient, var(--brand-orange));
         box-shadow: 0 6px 16px -8px var(--tp-primary, var(--brand-orange));
     }
 
-    #header unraid-header-os-version :is(.header-update-status, span[role="button"]:not([aria-haspopup])):hover {
+    #header :is(unraid-header-os-version, .uh-version) :is(.header-update-status, span[role="button"]:not([aria-haspopup])):hover {
         filter: brightness(1.08);
         transform: translateY(-1px);
     }
 
-    #header unraid-header-os-version :is(.header-update-status, span[role="button"]:not([aria-haspopup])):focus-visible {
+    #header :is(unraid-header-os-version, .uh-version) :is(.header-update-status, span[role="button"]:not([aria-haspopup])):focus-visible {
         outline: 2px solid var(--tp-primary, var(--brand-orange));
         outline-offset: 2px;
     }
 
     /* Unraid's icon (bell, warning triangle) and text give way to the theme's icon: a download
        arrow for an update, a restart arrow for a reboot. */
-    #header unraid-header-os-version :is(.header-update-status, span[role="button"]:not([aria-haspopup])) * {
+    #header :is(unraid-header-os-version, .uh-version) :is(.header-update-status, span[role="button"]:not([aria-haspopup])) * {
         display: none !important;
     }
 
-    #header unraid-header-os-version :is(.header-update-status, span[role="button"]:not([aria-haspopup]))::before {
+    #header :is(unraid-header-os-version, .uh-version) :is(.header-update-status, span[role="button"]:not([aria-haspopup]))::before {
         flex: none;
         width: 1.4rem;
         height: 1.4rem;
@@ -5785,7 +6070,7 @@
         content: "";
     }
 
-    #header unraid-header-os-version :is(.header-update-status, span[role="button"]:not([aria-haspopup])).text-gray-950::before {
+    #header :is(unraid-header-os-version, .uh-version) :is(.header-update-status, span[role="button"]:not([aria-haspopup])).text-gray-950::before {
         -webkit-mask-image: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 24 24' fill='none' stroke='black' stroke-width='2.4' stroke-linecap='round' stroke-linejoin='round'%3E%3Cpath d='M12 3.5v11'/%3E%3Cpath d='M7 10l5 5 5-5'/%3E%3Cpath d='M4.5 20h15'/%3E%3C/svg%3E");
         mask-image: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 24 24' fill='none' stroke='black' stroke-width='2.4' stroke-linecap='round' stroke-linejoin='round'%3E%3Cpath d='M12 3.5v11'/%3E%3Cpath d='M7 10l5 5 5-5'/%3E%3Cpath d='M4.5 20h15'/%3E%3C/svg%3E");
     }
@@ -5828,14 +6113,14 @@
 
         /* On a banner the see-through version and licence pills get a frosted backing, so
            their text stays readable whatever the image shows. */
-        #header.image :is(#UserProfile > div:first-of-type, unraid-header-os-version span[role="button"][aria-haspopup]) {
+        #header.image :is(#UserProfile > div:first-of-type, #UnraidHeader .uh-server-status, :is(unraid-header-os-version, .uh-version) span[role="button"][aria-haspopup]) {
             background: color-mix(in srgb, var(--tp-header-bg) 72%, transparent);
             backdrop-filter: blur(8px);
             -webkit-backdrop-filter: blur(8px);
         }
 
         /* Logo and version in one row. */
-        #header unraid-header-os-version > div {
+        #header :is(unraid-header-os-version > div, #UnraidHeader > .uh-logo-block) {
             flex-direction: row;
             align-items: center;
             gap: 1.4rem;
@@ -5843,17 +6128,17 @@
             margin: 0;
         }
 
-        #header unraid-header-os-version > div > a :is(svg, img) {
+        #header :is(unraid-header-os-version > div > a, #UnraidHeader .uh-logo) :is(svg, img) {
             width: auto;
             height: 2.2rem;
         }
 
-        #header unraid-header-os-version > div > div {
+        #header :is(unraid-header-os-version > div > div, #UnraidHeader .uh-version > .header-version) {
             flex-wrap: nowrap;
             gap: 0.8rem;
         }
 
-        #header unraid-header-os-version span[role="button"][aria-haspopup] {
+        #header :is(unraid-header-os-version, .uh-version) span[role="button"][aria-haspopup] {
             gap: 0.5rem;
             padding: 0.3rem 0.9rem;
             border: 1px solid rgba(255, 255, 255, 0.1);
@@ -5864,7 +6149,7 @@
             background: rgba(255, 255, 255, 0.04);
         }
 
-        #header unraid-header-os-version span[role="button"][aria-haspopup]:hover {
+        #header :is(unraid-header-os-version, .uh-version) span[role="button"][aria-haspopup]:hover {
             border-color: var(--tp-primary);
             color: var(--tp-header-text);
         }
@@ -5881,7 +6166,7 @@
             padding: 0 2.4rem 0 0;
         }
 
-        #UserProfile > div:first-of-type {
+        :is(#UserProfile > div:first-of-type, #UnraidHeader .uh-server-status) {
             flex-direction: row;
             align-items: center;
             gap: 0.8rem;
@@ -5895,7 +6180,7 @@
             background: rgba(255, 255, 255, 0.04);
         }
 
-        #UserProfile > div:first-of-type em {
+        :is(#UserProfile > div:first-of-type, #UnraidHeader .uh-server-status) em {
             margin-left: 0.2rem;
             padding: 0.2rem 0.8rem;
             border-radius: 999px;
@@ -5904,12 +6189,12 @@
             background: var(--tp-gradient);
         }
 
-        #UserProfile > div ~ div {
+        :is(#UserProfile > div ~ div, #UnraidHeader .uh-nav-right) {
             height: auto;
             gap: 0.8rem;
         }
 
-        #UserProfile > div ~ div > div:first-child {
+        :is(#UserProfile > div ~ div > div:first-child, #UnraidHeader .uh-name) {
             display: grid;
             grid-template-columns: auto auto;
             align-items: center;
@@ -5917,7 +6202,7 @@
             margin-right: 0.4rem;
         }
 
-        #UserProfile > div ~ div > div:first-child::before {
+        :is(#UserProfile > div ~ div > div:first-child, #UnraidHeader .uh-name)::before {
             display: grid;
             grid-row: 1 / span 2;
             place-items: center;
@@ -5931,7 +6216,7 @@
             content: "\f233";
         }
 
-        #UserProfile > div ~ div > div:first-child > span:nth-child(1) {
+        :is(#UserProfile > div ~ div > div:first-child, #UnraidHeader .uh-name) > span:nth-child(1) {
             grid-row: 2;
             grid-column: 2;
             color: var(--tp-header-muted);
@@ -5940,11 +6225,11 @@
             text-align: left;
         }
 
-        #UserProfile > div ~ div > div:first-child > span:nth-child(2) {
+        :is(#UserProfile > div ~ div > div:first-child, #UnraidHeader .uh-name) > span:nth-child(2) {
             display: none !important;
         }
 
-        #UserProfile > div ~ div > div:first-child > span:nth-child(3) {
+        :is(#UserProfile > div ~ div > div:first-child, #UnraidHeader .uh-name) > span:nth-child(3) {
             grid-row: 1;
             grid-column: 2;
             color: var(--tp-header-text);
@@ -5952,7 +6237,7 @@
             letter-spacing: -0.01em;
         }
 
-        #UserProfile > div ~ div > span[role="button"] {
+        :is(#UserProfile > div ~ div, #UnraidHeader .uh-actions) > span[role="button"] {
             justify-content: center;
             width: 3.6rem;
             height: 3.6rem;
@@ -5965,23 +6250,26 @@
             transition: border-color 0.3s, color 0.3s;
         }
 
-        #UserProfile > div ~ div > span[role="button"]:hover,
-        #UserProfile > div ~ div > span[role="button"][data-state="open"] {
+        :is(#UserProfile > div ~ div, #UnraidHeader .uh-actions) > span[role="button"]:hover,
+        :is(#UserProfile > div ~ div, #UnraidHeader .uh-actions) > span[role="button"][data-state="open"] {
             border-color: var(--tp-primary);
             color: var(--tp-primary-ii);
         }
 
-        #UserProfile > div ~ div > span[role="button"] svg[data-slot="icon"]:first-child {
+        :is(#UserProfile > div ~ div, #UnraidHeader .uh-actions) > span[role="button"] svg[data-slot="icon"]:first-child {
             width: 1.8rem;
             height: 1.8rem;
             color: inherit;
         }
 
         /* ---- The tab row: sticky, frosted, tabs as pills with icons */
+        /* z-index 101 as in Unraid: the Dashboard's tile buttons and header icons have
+           z-index 100 (DashStats.css), and at the same value they came later in the page and
+           were drawn over the bar while scrolling (#34). */
         #menu {
             position: sticky;
             top: 0;
-            z-index: 100;
+            z-index: 101;
             display: flex;
             align-items: center;
             gap: 1.2rem;
@@ -6143,12 +6431,12 @@
         }
 
         /* Apps tab: its search bar sticks just below the tab row (5.3rem high) instead of under it. */
-        .searchAreaHolder {
+        &:not(.tp-ca-fixed) .searchAreaHolder {
             top: 5.3rem !important;
         }
 
         @media (min-width: 1200px) {
-            .searchAreaHolder {
+            &:not(.tp-ca-fixed) .searchAreaHolder {
                 top: 3rem !important;
             }
         }
@@ -6171,14 +6459,14 @@
 
         /* Narrower screens: the licence chip and then the server description give way. */
         @media (max-width: 1279px) {
-            #UserProfile > div:first-of-type {
+            :is(#UserProfile > div:first-of-type, #UnraidHeader > .uh-meta-right) {
                 display: none;
             }
         }
 
         /* Below 900px the quick actions move to a row of their own under the tabs. */
         @media (max-width: 899px) {
-            #UserProfile > div ~ div > div:first-child > span:nth-child(1) {
+            :is(#UserProfile > div ~ div > div:first-child, #UnraidHeader .uh-name) > span:nth-child(1) {
                 display: none !important;
             }
 
@@ -6189,7 +6477,7 @@
                 gap: 0.8rem;
             }
 
-            .searchAreaHolder {
+            &:not(.tp-ca-fixed) .searchAreaHolder {
                 top: 0 !important;
             }
 
@@ -6204,7 +6492,7 @@
                 padding: 0 1.6rem;
             }
 
-            #header unraid-header-os-version > div > a :is(svg, img) {
+            #header :is(unraid-header-os-version > div > a, #UnraidHeader .uh-logo) :is(svg, img) {
                 height: 1.8rem;
             }
 
@@ -6212,13 +6500,13 @@
                 padding-right: 1.6rem;
             }
 
-            #UserProfile > div ~ div > div:first-child::before {
+            :is(#UserProfile > div ~ div > div:first-child, #UnraidHeader .uh-name)::before {
                 display: none;
             }
 
             /* Unraid places the server controls over the header's right end, so a long server
                name would run into the version and update notice. */
-            #UserProfile > div ~ div > div:first-child > span:nth-child(3) {
+            :is(#UserProfile > div ~ div > div:first-child, #UnraidHeader .uh-name) > span:nth-child(3) {
                 display: block;
                 max-width: 12rem;
                 overflow: hidden;
@@ -6253,17 +6541,17 @@
 
         /* Small phones: only the notification and menu buttons stay on the right. */
         @media (max-width: 479px) {
-            #UserProfile > div ~ div > div:first-child {
+            :is(#UserProfile > div ~ div > div:first-child, #UnraidHeader .uh-name) {
                 display: none;
             }
         }
 
         @media (max-width: 379px) {
-            #header unraid-header-os-version > div {
+            #header :is(unraid-header-os-version > div, #UnraidHeader > .uh-logo-block) {
                 gap: 1rem;
             }
 
-            #header unraid-header-os-version > div > a :is(svg, img) {
+            #header :is(unraid-header-os-version > div > a, #UnraidHeader .uh-logo) :is(svg, img) {
                 height: 1.5rem;
             }
         }

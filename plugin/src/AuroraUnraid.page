@@ -6,6 +6,10 @@ Title="AuroraUnraid"
 // Unraid evaluates every "Buttons" page inside <head> on each page, after its own stylesheets,
 // so this is where the theme's files are attached. Link="nav-user" keeps it from adding a button.
 $aurora = parse_plugin_cfg('AuroraUnraid');
+// The theme's own texts in Unraid's language (#44): its translations join Unraid's, for the
+// plugin's pages, and further down they are handed to the scripts and the stylesheets.
+require_once '/usr/local/emhttp/plugins/AuroraUnraid/include/Lang.php';
+aurora_lang_unraid();
 $auroraCustomDir = '/boot/config/plugins/AuroraUnraid';
 $auroraClasses = [];
 if (($aurora['layout'] ?? 'top') == 'sidebar') $auroraClasses[] = 'tp-sidebar';
@@ -31,6 +35,10 @@ if (isset($themeHelper) && method_exists($themeHelper, 'isTopNavTheme') && !$the
 <script>document.cookie = 'aurora_off=; path=/; max-age=0; SameSite=Lax';</script>
 <?php endif; ?>
 <?php if (!$auroraOff): ?>
+<?= aurora_lang_scripts() ?>
+<?php if (aurora_lang_css() !== ''): ?>
+<style id="aurora-lang"><?= aurora_lang_css() ?></style>
+<?php endif; ?>
 <?php if (($aurora['theme'] ?? 'yes') == 'yes'): ?>
 <link type="text/css" rel="stylesheet" href="<?php autov('/plugins/AuroraUnraid/styles/theme.css') ?>">
 <?php
@@ -48,25 +56,18 @@ foreach (['header' => '--tp-custom-header-text', 'headermetacolor' => '--tp-cust
 <?php
 // Accent colour from the plugin's settings ("#e11d48"; empty keeps the theme's blue). The
 // theme's shades are mixed from it, and the text on accent buttons is white or near-black,
-// whichever stands out more.
-$auroraAccent = strtolower(ltrim(trim((string) ($aurora['accent'] ?? '')), '#'));
-if (preg_match('/^[0-9a-f]{3}$/', $auroraAccent)) $auroraAccent = preg_replace('/(.)/', '$1$1', $auroraAccent);
-if (preg_match('/^[0-9a-f]{6}$/', $auroraAccent)):
-    $auroraLum = function ($hex) {
-        $l = [];
-        foreach (str_split($hex, 2) as $c) { $v = hexdec($c) / 255; $l[] = $v <= 0.03928 ? $v / 12.92 : (($v + 0.055) / 1.055) ** 2.4; }
-        return 0.2126 * $l[0] + 0.7152 * $l[1] + 0.0722 * $l[2];
-    };
-    $auroraL = $auroraLum($auroraAccent);
-    $auroraOnAccent = (1.05 / ($auroraL + 0.05)) >= (($auroraL + 0.05) / ($auroraLum('06101f') + 0.05)) ? '#ffffff' : '#06101f';
-    $auroraHex = "#$auroraAccent";
+// whichever stands out more (include/accent.php, shared with the login page).
+@include_once '/usr/local/emhttp/plugins/AuroraUnraid/include/accent.php';
+$auroraHex = function_exists('aurora_accent_hex') ? aurora_accent_hex($aurora['accent'] ?? '') : '';
+if ($auroraHex !== ''):
+    $auroraOnAccent = aurora_accent_text($auroraHex);
     $auroraScale = [];
     foreach ([50 => 'white 92%', 100 => 'white 84%', 200 => 'white 68%', 300 => 'white 48%', 400 => 'white 24%', 500 => 'white 6%', 600 => 'black 8%', 700 => 'black 24%', 800 => 'black 40%', 900 => 'black 54%', 950 => 'black 70%'] as $auroraStep => $auroraMix) {
         $auroraScale[] = "--color-primary-$auroraStep: color-mix(in oklab, $auroraHex, $auroraMix); --ui-color-primary-$auroraStep: color-mix(in oklab, $auroraHex, $auroraMix);";
     }
 ?>
 <style id="aurora-accent">
-:root:root:root { --tp-primary: <?= $auroraHex ?>; --tp-primary-ii: color-mix(in oklab, <?= $auroraHex ?> 62%, white); --tp-primary-soft: color-mix(in srgb, <?= $auroraHex ?> 15%, transparent); --tp-primary-text: <?= $auroraOnAccent ?>; }
+:root:root:root { --tp-primary: <?= $auroraHex ?>; --tp-primary-ii: color-mix(in oklab, <?= $auroraHex ?> 62%, white); --tp-primary-soft: color-mix(in srgb, <?= $auroraHex ?> 15%, transparent); --tp-primary-text: <?= $auroraOnAccent ?>; --tp-gradient-end: <?= aurora_accent_gradient_end($auroraHex) ?>; }
 .unapi:not(#tp-none):not(#tp-none) { <?= implode(' ', $auroraScale) ?> }
 </style>
 <?php endif; ?>
@@ -201,7 +202,7 @@ try { if (localStorage.getItem('auroraunraid.caCollapsed') === '1') document.doc
     button.innerHTML = '<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><rect x="3" y="4" width="18" height="16" rx="3"/><path d="M9 4v16"/></svg>';
     var label = function () {
       var collapsed = root.classList.contains('tp-sidebar-collapsed');
-      button.title = collapsed ? 'Show sidebar' : 'Hide sidebar';
+      button.title = collapsed ? <?= aurora_tj('Show sidebar') ?> : <?= aurora_tj('Hide sidebar') ?>;
       button.setAttribute('aria-label', button.title);
       button.setAttribute('aria-expanded', String(!collapsed));
     };
@@ -351,7 +352,7 @@ if (in_array(rtrim((string) parse_url($_SERVER['REQUEST_URI'] ?? '', PHP_URL_PAT
 #header .tp-dev-badge i { width: 0.7rem; height: 0.7rem; border-radius: 50%; background: var(--tp-primary, #3b82f6); box-shadow: 0 0 0 0 color-mix(in srgb, var(--tp-primary, #3b82f6) 60%, transparent); animation: tp-dev-pulse 2.4s ease-out infinite; }
 #header .tp-dev-badge:hover { box-shadow: 0 0 1.2rem -0.1rem color-mix(in srgb, var(--tp-primary, #3b82f6) 75%, transparent); }
 @keyframes tp-dev-pulse { 70% { box-shadow: 0 0 0 0.6rem transparent; } 100% { box-shadow: 0 0 0 0 transparent; } }
-#UserProfile > .tp-dev-badge { margin: 0 0.2rem 0 0; }
+:is(#UserProfile, #UnraidHeader) > .tp-dev-badge { margin: 0 0.2rem 0 0; }
 #header .tp-dev-badge.tp-dev-in-sidebar { align-self: center; margin: 0.8rem 0 0; padding: 0.2rem 0.9rem 0.2rem 0.7rem; font-size: 1.1rem; }
 :root.tp-sidebar:not(.tp-topbar, .tp-sidebar-collapsed) #menu { padding-top: 14.6rem !important; }
 @media (prefers-reduced-motion: reduce) { #header .tp-dev-badge i { animation: none; } }
@@ -364,7 +365,7 @@ document.addEventListener('DOMContentLoaded', function () {
   var badge = document.createElement('a');
   badge.className = 'tp-dev-badge';
   badge.href = '/Settings/AuroraUnraidSettings';
-  badge.title = 'AuroraUnraid dev build @@VERSION@@: a test version, installed because the update channel is set to dev builds. Click to change it.';
+  badge.title = <?= aurora_tj('AuroraUnraid dev build {0}: a test version, installed because the update channel is set to dev builds. Click to change it.', '@@VERSION@@') ?>;
   badge.innerHTML = '<i aria-hidden="true"></i><span>Aurora</span><b>Dev</b>';
   // Where it goes: with the sidebar shown, on its own line under Unraid's version (the version
   // row has room for the version and its update notice only); otherwise in
@@ -372,12 +373,14 @@ document.addEventListener('DOMContentLoaded', function () {
   // profile has rendered). That row lies over the rest of the top bar, so anything placed under
   // it would be hidden, and in the sidebar layout the breadcrumb leaves no room for it. Without
   // the switch: right after Unraid's version. Placed again when the layout or the sidebar changes.
+  // Unraid 7.4 and newer draw the header as one component: the logo block holds logo and version,
+  // and the switch sits in the component's row (#36).
   var root = document.documentElement;
   var place = function () {
-    var version = header.querySelector('unraid-header-os-version');
+    var version = header.querySelector('unraid-header-os-version, #UnraidHeader > .uh-logo-block');
     var sidebar = root.classList.contains('tp-sidebar') && !root.classList.contains('tp-topbar') && !root.classList.contains('tp-sidebar-collapsed');
-    var row = sidebar && version && version.querySelector(':scope > div');
-    var toggle = header.querySelector('#UserProfile > .tp-theme-switch');
+    var row = sidebar && version && (version.matches('.uh-logo-block') ? version : version.querySelector(':scope > div'));
+    var toggle = header.querySelector(':is(#UserProfile, #UnraidHeader) > .tp-theme-switch');
     badge.classList.toggle('tp-dev-in-sidebar', !!row);
     if (row) { if (badge.parentNode !== row) row.append(badge); }
     else if (toggle) { if (badge.nextSibling !== toggle) toggle.before(badge); }
@@ -391,6 +394,47 @@ document.addEventListener('DOMContentLoaded', function () {
   setTimeout(function () { watch.disconnect(); }, 15000);
   new MutationObserver(place).observe(root, { attributes: true, attributeFilter: ['class'] });
 });
+</script>
+<?php endif; ?>
+<?php
+// Unraid 7.4's task window (plugin installs, updates, ...) labels its button and the task tray's
+// remove links "Dismiss", a word the language packs do not have yet (German, #36), so it stays
+// English. Where the pack lacks it but has "Close", that word is used instead; English and a pack
+// that translates "Dismiss" are left alone. Unraid prints the label before this page runs, so it
+// is swapped in the browser, after each of Unraid's functions that sets it.
+$auroraDismiss = html_entity_decode(_('Dismiss'), ENT_QUOTES);
+$auroraClose = html_entity_decode(_('Close'), ENT_QUOTES);
+if ($auroraDismiss === 'Dismiss' && $auroraClose !== 'Close'):
+?>
+<script>
+(function (from, to) {
+  /** Replaces the untranslated label on the task window's button and in the task tray. */
+  var relabel = function () {
+    if (!window.jQuery) return;
+    jQuery('.sweet-alert button.confirm').filter(function () { return jQuery(this).text() === from; }).text(to);
+    jQuery('a.op-act[title="' + from + '"]').attr('title', to);
+  };
+  /** Wraps one of Unraid's global functions so the label is replaced after it ran; only once. */
+  var wrap = function (name) {
+    var original = window[name];
+    if (typeof original !== 'function' || original.tpRelabel) return;
+    var wrapped = function () {
+      var result = original.apply(this, arguments);
+      relabel();
+      return result;
+    };
+    // swal also carries functions of its own (swal.close, ...).
+    for (var key in original) {
+      if (Object.prototype.hasOwnProperty.call(original, key)) wrapped[key] = original[key];
+    }
+    wrapped.tpRelabel = true;
+    window[name] = wrapped;
+  };
+  document.addEventListener('DOMContentLoaded', function () {
+    ['swal', 'openDone', 'openError', 'trayRender'].forEach(wrap);
+    relabel();
+  });
+})(<?= json_encode($auroraDismiss) ?>, <?= json_encode($auroraClose) ?>);
 </script>
 <?php endif; ?>
 <?php if (in_array('tp-no-favourites', $auroraClasses)): ?>

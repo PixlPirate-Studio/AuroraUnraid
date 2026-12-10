@@ -6,13 +6,22 @@
   const root = document.getElementById('tft-stats');
   if (!root) return;
 
-  const RANGES = [['live', 'Live'], ['hour', 'Last hour'], ['day', 'Last 24 hours'], ['week', 'Last 7 days'], ['month', 'Last 31 days']];
+  /**
+   * A text of the theme in Unraid's language (scripts/lang.js); without that script the
+   * English text with its values put in.
+   */
+  const t = window.auroraT || function (text) {
+    const values = Array.prototype.slice.call(arguments, 1);
+    return text.replace(/\{(\d+)\}/g, function (mark, index) { return index < values.length ? String(values[index]) : mark; });
+  };
+
+  const RANGES = [['live', t('Live')], ['hour', t('Last hour')], ['day', t('Last 24 hours')], ['week', t('Last 7 days')], ['month', t('Last 31 days')]];
   // Point layout from the endpoint: [time, cpu %, memory %, rx B/s, tx B/s, read B/s, write B/s]
   const CHARTS = [
-    { title: 'CPU load', unit: '%', max: 100, series: [{ name: 'CPU', column: 1, scale: 1 }] },
-    { title: 'Memory', unit: '%', max: 100, series: [{ name: 'Memory', column: 2, scale: 1 }] },
-    { title: 'Network', unit: 'Mbps', series: [{ name: 'Download', column: 3, scale: 8 / 1e6 }, { name: 'Upload', column: 4, scale: 8 / 1e6 }] },
-    { title: 'Disk I/O', unit: 'MB/s', series: [{ name: 'Read', column: 5, scale: 1 / 1e6 }, { name: 'Write', column: 6, scale: 1 / 1e6 }] },
+    { title: t('CPU load'), unit: '%', max: 100, series: [{ name: 'CPU', column: 1, scale: 1 }] },
+    { title: t('Memory'), unit: '%', max: 100, series: [{ name: t('Memory'), column: 2, scale: 1 }] },
+    { title: t('Network'), unit: 'Mbps', series: [{ name: t('Download'), column: 3, scale: 8 / 1e6 }, { name: t('Upload'), column: 4, scale: 8 / 1e6 }] },
+    { title: t('Disk I/O'), unit: 'MB/s', series: [{ name: t('Read'), column: 5, scale: 1 / 1e6 }, { name: t('Write'), column: 6, scale: 1 / 1e6 }] },
   ];
   const LIVE_POINTS = 120;
   const LIVE_INTERVAL = 3000;
@@ -23,6 +32,10 @@
   let timer;
   let request = 0;
 
+  /**
+   * Creates an element with an optional class and text; the shorthand the page builds its markup
+   * with.
+   */
   function element(tag, className, text) {
     const node = document.createElement(tag);
     if (className) node.className = className;
@@ -34,7 +47,7 @@
   const toolbar = element('div', 'tp-toolbar');
   const tabs = element('div', 'tp-tabs');
   tabs.setAttribute('role', 'tablist');
-  tabs.setAttribute('aria-label', 'Time range');
+  tabs.setAttribute('aria-label', t('Time range'));
   RANGES.forEach(function (entry) {
     const tab = element('button', 'tp-tab', entry[1]);
     tab.type = 'button';
@@ -46,7 +59,7 @@
   toolbar.append(tabs);
 
   const summary = element('section', 'tp-summary');
-  summary.setAttribute('aria-label', 'Statistics summary');
+  summary.setAttribute('aria-label', t('Statistics summary'));
   const note = element('p', 'tfs-note');
   const grid = element('div', 'tfs-grid');
   const hosts = CHARTS.map(function (chart) {
@@ -78,13 +91,19 @@
   const timeFormat = new Intl.DateTimeFormat(undefined, { hour: '2-digit', minute: '2-digit' });
   const secondFormat = new Intl.DateTimeFormat(undefined, { hour: '2-digit', minute: '2-digit', second: '2-digit' });
   const dayFormat = new Intl.DateTimeFormat(undefined, { weekday: 'short', day: 'numeric', hour: '2-digit', minute: '2-digit' });
+  /**
+   * Formats a sample's time for the chart axis and tooltip: seconds for the live view, the weekday
+   * for a week or month, else hours and minutes.
+   */
   function formatTime(seconds) {
     const date = new Date(seconds * 1000);
     return (range === 'live' ? secondFormat : range === 'week' || range === 'month' ? dayFormat : timeFormat).format(date);
   }
+  /** Rounds a reading to about three significant digits for display. */
   function formatValue(value) {
     return value >= 100 ? value.toFixed(0) : value >= 10 ? value.toFixed(1) : value.toFixed(2);
   }
+  /** Formats a size given in KiB with the largest fitting unit, KB up to PB. */
   function formatSize(kib) {
     const units = ['KB', 'MB', 'GB', 'TB', 'PB'];
     let value = kib;
@@ -92,7 +111,9 @@
     while (value >= 1024 && unit < units.length - 1) { value /= 1024; unit += 1; }
     return (value >= 100 ? value.toFixed(0) : value.toFixed(1)) + ' ' + units[unit];
   }
-  // 1, 2 or 5 times a power of ten: a readable top for the value axis.
+  /**
+   * 1, 2 or 5 times a power of ten: a readable top for the value axis.
+   */
   function niceMax(value) {
     if (value <= 0) return 1;
     const power = Math.pow(10, Math.floor(Math.log10(value)));
@@ -100,7 +121,9 @@
     return step * power;
   }
 
-  // ---- Charts
+  /**
+   * ---- Charts
+   */
   function drawChart(host, chart) {
     const data = chart.series.map(function (series) {
       return points.map(function (point) { return point[series.column] * series.scale; });
@@ -128,10 +151,10 @@
     host.innerHTML = '<svg viewBox="0 0 ' + width + ' ' + height + '" role="img">' + gridLines + '<g class="tfs-ticks"></g><g class="tfs-marks"></g>'
       + '<g class="tfs-hover" hidden><line class="tfs-hair" y1="' + pad.top + '" y2="' + (pad.top + plotHeight) + '" /></g></svg>';
     const svg = host.querySelector('svg');
-    svg.setAttribute('aria-label', chart.title + ' in ' + chart.unit + ' over time');
+    svg.setAttribute('aria-label', t('{0} in {1} over time', chart.title, chart.unit));
 
     if (!times.length) {
-      host.append(element('div', 'tfs-empty', range === 'live' ? 'Measuring…' : 'No data stored for this range yet.'));
+      host.append(element('div', 'tfs-empty', range === 'live' ? t('Measuring…') : t('No data stored for this range yet.')));
       return;
     }
 
@@ -207,16 +230,20 @@
     };
   }
 
+  /**
+   * Fills the summary tiles (average and peak CPU, memory, network) from the points of the chosen
+   * range.
+   */
   function renderSummary() {
     const column = function (index, scale) { return points.map(function (point) { return point[index] * scale; }); };
     const average = function (values) { return values.length ? values.reduce(function (sum, value) { return sum + value; }, 0) / values.length : null; };
     const peak = function (values) { return values.length ? Math.max.apply(null, values) : null; };
     const show = function (value, suffix) { return value === null ? '–' : formatValue(value).replace(/\.0+$/, '') + suffix; };
     const items = [
-      ['Average CPU', show(average(column(1, 1)), '%'), 'load', 'accent'],
-      ['Peak CPU', show(peak(column(1, 1)), '%'), 'load', ''],
-      ['Average memory', show(average(column(2, 1)), '%'), 'in use', 'accent'],
-      ['Peak download', show(peak(column(3, 8 / 1e6)), ''), 'Mbps', ''],
+      [t('Average CPU'), show(average(column(1, 1)), '%'), t('load'), 'accent'],
+      [t('Peak CPU'), show(peak(column(1, 1)), '%'), t('load'), ''],
+      [t('Average memory'), show(average(column(2, 1)), '%'), t('in use'), 'accent'],
+      [t('Peak download'), show(peak(column(3, 8 / 1e6)), ''), 'Mbps', ''],
     ];
     summary.replaceChildren.apply(summary, items.map(function (item) {
       const cell = element('div', 'tp-summary-item');
@@ -227,23 +254,31 @@
     }));
   }
 
+  /**
+   * Redraws the page for the chosen range: the selected tab, the note under the tabs, the summary
+   * tiles and every chart.
+   */
   function render() {
     tabs.querySelectorAll('.tp-tab').forEach(function (tab) {
       tab.setAttribute('aria-selected', String(tab.dataset.range === range));
     });
     note.textContent = range === 'live'
-      ? 'Measured every few seconds while this page is open.'
-      : 'One point is stored per minute. History is kept in memory for 31 days and starts again after a reboot.';
+      ? t('Measured every few seconds while this page is open.')
+      : t('One point is stored per minute. History is kept in memory for 31 days and starts again after a reboot.');
     renderSummary();
     hosts.forEach(function (host, index) { drawChart(host, CHARTS[index]); });
   }
 
+  /**
+   * Adds the disk utilisation card, one bar per disk, from the list the page delivered with its
+   * markup.
+   */
   function renderDisks() {
     let disks = [];
     try { disks = JSON.parse(root.dataset.disks || '[]'); } catch (error) { disks = []; }
     if (!disks.length) return;
     const card = element('section', 'tfs-card');
-    card.setAttribute('aria-label', 'Disk utilisation');
+    card.setAttribute('aria-label', t('Disk utilisation'));
     disks.forEach(function (disk) {
       const percent = Math.max(0, Math.min(100, Math.round(disk.used / disk.size * 100)));
       const row = element('div', 'tfs-disk');
@@ -254,10 +289,12 @@
       row.append(element('span', 'tfs-disk-name', disk.name), track, element('span', 'tfs-disk-value', formatSize(disk.used) + ' / ' + formatSize(disk.size) + ' · ' + percent + '%'));
       card.append(row);
     });
-    root.append(element('h2', 'tfs-section', 'Disk utilisation'), card);
+    root.append(element('h2', 'tfs-section', t('Disk utilisation')), card);
   }
 
-  // ---- Data
+  /**
+   * ---- Data
+   */
   function load() {
     const current = ++request;
     fetch(root.dataset.endpoint + '?range=' + encodeURIComponent(range), { credentials: 'same-origin' })
@@ -274,6 +311,10 @@
       });
   }
 
+  /**
+   * Switches to another time range: the old points are dropped, the page is redrawn and the new
+   * range's data is loaded.
+   */
   function setRange(next) {
     range = next;
     points = [];

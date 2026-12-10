@@ -15,7 +15,7 @@ from xml.sax.saxutils import escape
 NAME = "AuroraUnraid"
 AUTHOR = "Tunefish, modified by thepixlpirate"
 # GitHub repository: updates are checked there and the settings page opens issues there.
-GITHUB_REPO = "thepixlpirate/AuroraUnraid"
+GITHUB_REPO = "PixlPirate-Studio/AuroraUnraid"
 # Unraid's Plugins page downloads this file on every visit to see whether an update is out. It is
 # the newest release's .plg on the "release" branch, which plugin/release.py updates with each
 # GitHub release and nothing else touches. raw.githubusercontent.com answers in one request
@@ -78,9 +78,11 @@ if [[ "$old" =~ ^[0-9]{4}\.[0-9]{2}\.[0-9]{2}[A-Za-z0-9._-]*$ && "$old" != "@VER
 fi
 """.strip().replace("@NAME@", NAME).replace("@VERSION@", version)
 
+# Every folder the sources use (styles, scripts, include, fonts, lang, ...), made before the files.
+folders = sorted({str(pathlib.PurePosixPath(target).parent) for target in files} - {"."})
 install = [
     f"rm -rf {EMHTTP}",
-    f"mkdir -p {EMHTTP}/styles {EMHTTP}/scripts {EMHTTP}/include {EMHTTP}/fonts /boot/config/plugins/{NAME}",
+    f"mkdir -p {' '.join(f'{EMHTTP}/{folder}' for folder in folders)} /boot/config/plugins/{NAME}",
     MIGRATE_OLD_NAME,
     MARK_UPDATED,
 ]
@@ -145,6 +147,7 @@ plg = f"""<?xml version='1.0' standalone='yes'?>
 
 <CHANGES>
 ###{version}
+- Brought in the original Aurora Theme's updates up to its 2026.12.07 release: group icons, status pills that spin while a container or VM starts or stops, the amber Update button, Unraid 7.4 header support, login page accent colour and custom-login.css, Apps tab fixes for Community Applications and Modern App Store, update notification choice, translations (Simplified Chinese), sortable Docker allocations and many smaller fixes.
 - Settings page: the tabs are a drop-down menu on a phone-sized screen.
 - Quick Actions: the buttons of the Stream Viewer and Disk Viewer plugins are always out of the menu and are not in the settings list (their Dashboard tiles and pages are untouched).
 - Docker tab: the chosen sort (Application, CPU, Memory) is kept after a reload.
@@ -174,7 +177,7 @@ plg = f"""<?xml version='1.0' standalone='yes'?>
 - Apps: the categories menu can be folded away; the choice is kept.
 - Dashboard: tiles are plain cards like the Plugins page, without boxes inside boxes.
 - Removed: "Feedback and issues" and "Your own changes" on the settings page, the footer "manual" and theme buttons.
-- Every push to main builds and publishes a release (GitHub Actions); updates come from github.com/thepixlpirate/AuroraUnraid.
+- Every push to main builds and publishes a release (GitHub Actions); updates come from github.com/PixlPirate-Studio/AuroraUnraid.
 - New colours, fonts, tables, buttons, dialogs and notification panel for the Black and White themes.
 - Optional sidebar navigation layout.
 - Page enhancements: brand and server card in the sidebar, slim top bar, page headings, status pills, Docker summary and filters.
@@ -212,6 +215,32 @@ plg = f"""<?xml version='1.0' standalone='yes'?>
 - File and folder pickers (Plugins > Install Plugin, the path fields of the Docker and VM editors, ...) in the theme's style, with folder and file icons; command output on a disk's page (btrfs status, ...) is monospaced again, so its columns line up.
 - Dashboard, Virtual Machines Usage: each VM's card is wide again, and its CPU bars and network reading stay inside it (#29).
 - Unraid OS update notice beside the version: a round icon without animation (a download arrow in the accent for an update, a restart arrow in amber for "Reboot to Update"); the tooltip says which version. In the sidebar layout the "Aurora Dev" badge sits centred on its own line under the version.
+- Apps tab: the "DockerHub" / "Apps" button sits in the middle of the search bar; the "Docker Hub", "Similar" and "Install" buttons of Docker Hub search results take clicks again.
+- Docker tab, VMs tab and Dashboard: while a container or VM starts, stops or restarts, its status pill turns blue with a spinning ring and says "starting", "stopping" or "restarting" until it is done, also in the Docker tab's Status column, whichever button or menu started it; a group's Start / Stop shows this on each of its apps in turn (#30).
+- Settings, "Update notifications": automatic updates show an Unraid notification for every update and failure (default), only for failures, or never (#31).
+- Container window (click an app's icon): when an update is available, the "Update" button is amber like the "Update available" tag, so it stands out (#33).
+- Top layout: the Dashboard's tile buttons and icons no longer show on top of the menu bar while scrolling (#34).
+- Unraid 7.4: the header is laid out as before. Logo and version above the sidebar again, the array usage widget back beside the logo in the top layout (it had moved into the menu row and covered tabs), and the dark / light switch and the "Aurora Dev" badge back in the header. The "Dismiss" button of Unraid 7.4's task window uses the language's word for "Close" where the language pack has no translation for it yet (#36).
+- Login page: your own CSS for it in /boot/config/plugins/AuroraUnraid/custom-login.css, loaded after the theme, for example to match the colours of your custom.css (#35).
+- Login page: follows the accent colour setting (buttons, logo tile, background glow), with readable button text on light accents; custom-login.css still has the last word.
+- Docker tab, compact view: the Status column of a container from a Compose stack (Compose Manager Plus and others) says just "started" or "stopped" again, instead of "startedCompose Stack: name" running into the next column; the stack's name shows as the pill's tooltip (#37).
+- Dashboard, Processor tile: the core tiles are never narrower than their content, so the core numbers and the "P" / "E" badge are no longer cut off when the loads have two or three digits; on a narrow tile there are fewer cores per line instead (#38).
+- Plugins with their own code editor, such as StaXX's Compose editor: the cursor sits where you click again and typing lands at the cursor. Aurora's font had replaced the editor's monospace font on the text box, but not on the coloured text drawn over it (#39).
+- Drop-down lists in plugin windows, such as StaXX's stack editor (restart policy, protocol, ...): they open again. Aurora's list opened behind the window, so nothing seemed to happen; it now opens on top of it, and Escape closes just the list. On StaXX's pages the lists use StaXX's orange accent instead of Aurora's (#39).
+- Docker and VM groups get their own icon (#40): the group's new picture button offers your containers' or VMs' icons, a set of symbols, an image uploaded from your PC or one fetched from a web address (PNG, JPEG, GIF or WebP, up to 1 MB and 2048 × 2048 pixels, kept on the flash drive). A file from your PC is checked before it is sent, and a bar shows the upload or download. The icon shows in front of the group's name on the Docker and VMs tabs and on the group's Dashboard tile.
+- Apps tab with the Modern App Store plugin: the search bar no longer covers the page heading, the plugin's "Modern view" switch and buttons no longer sit on top of the search field, and the category menu no longer overlaps the heading. With the plugin installed the search bar keeps Community Applications' own full-width place, and in the plugin's view Aurora leaves its page heading out. Aurora is also ready for Community Applications' coming layout, which pins the search bar, menu and app grid to the window (#41).
+- Dev update channel: dev builds are found again when GitHub's hourly request limit is used up (it counts per internet address, 60 an hour). The check then said there was no update, because only that list shows dev builds; it now reads the newest build from the dev branch in that case.
+- Apps tab with the Modern App Store plugin: while the plugin loads its view, a spinner with "Loading apps…" shows in the middle of the window; the page was empty until then, because the plugin hides Unraid's own loading animation.
+- Plugins page: the "Uninstall" column with the Remove button is no longer cut off at the right when a plugin's description holds text that cannot wrap, such as a long web address; such text now wraps.
+- Apps tab, sidebar layout: Unraid's logo no longer jumps from the sidebar into the top bar while Community Applications updates its catalogue. With the Modern App Store plugin, its "no GitHub token" notice no longer covers the "All Apps" title.
+- Dashboard, Disk Location plugin tile: groups of standing drives ("vertical" tray direction) now get the same rounded cards and state colours as groups of lying drives, as standing cards with the dot above the bay number. They kept the plugin's small square tiles before (#42).
+- Apps tab: the buttons on the app cards (Info, Support, Install) and in the app panel (Install, Support, Pin App, All Apps, Profile, Favourite, Close) look like the theme's other buttons instead of Community Applications' glossy gradient; Install takes the primary style of the Main page's Check and Start buttons.
+- Buttons in the accent colour (Install on the Apps tab, Check and Start on Main, and the others drawn on the accent gradient): the text is readable along the whole button. In the White theme the gradient behind the white text ended in a light cyan, and with a custom accent colour in a lighter shade of it; it now ends in a darker shade wherever the text is white. A custom.css that sets its own gradient colours can set --tp-gradient-end.
+- Apps tab, app panel on a phone: Install, Support and Pin App no longer pile up without a gap and run into the description when they do not fit on one line; the panel's header grows with them.
+- Apps tab, app cards: the row of buttons sits midway between the category line and the description instead of touching the text above it, and the type, favourite and pin icons line up with the buttons.
+- Docker editor, "Show docker allocations": a click on a column heading (Container, Network, Address, Ports) sorts the list by it, a second click reverses the order. Addresses sort as numbers, ports by the lowest published port, and containers without an address or ports stay at the end. The order holds while you filter; on a phone the headings are a row of buttons above the list (#46).
+- Unraid in a language other than English: the theme recognises the page again. It read the current tab from the menu's text, which Unraid translates, so page headings lost their description, sub-pages showed the tab's name as their title, and the search on Settings and Tools, favourites and the Users page layout were missing. It now goes by the menu entry's address. The Dashboard's summary shows the array's usage in every language (it looked for the English words "used of"), and tile headings in Chinese, Japanese and Korean no longer break in the middle of a word (#44).
+- Translations: the theme's own text (its settings page, the Stats page, labels and dialogs on the Dashboard, Docker and VMs tabs) can now be translated and follows Unraid's language (Settings, Display Settings). Simplified Chinese (zh_CN) is included, reviewed by a native speaker (thanks to gldl137); every other language keeps reading English. A language is one file, see docs/translating.md on GitHub for how to add or correct one (#44).
 </CHANGES>
 
 <!-- Install: write all plugin files. Generated by plugin/build.py; edit the sources, not this file. -->

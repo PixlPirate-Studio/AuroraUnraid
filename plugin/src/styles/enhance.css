@@ -239,12 +239,12 @@ button.tp-fv-beta.tp-fv-conflict > .fa,
 /* ---- Top right: dark / light switch */
 /* Phones: the header has no room for it; the theme stays switchable in Display Settings. */
 @media (max-width: 767px) {
-    #UserProfile > .tp-theme-switch {
+    :is(#UserProfile, #UnraidHeader) > .tp-theme-switch {
         display: none !important;
     }
 }
 
-#UserProfile > .tp-theme-switch {
+:is(#UserProfile, #UnraidHeader) > .tp-theme-switch {
     display: grid;
     flex: none;
     place-items: center;
@@ -266,32 +266,32 @@ button.tp-fv-beta.tp-fv-conflict > .fa,
 }
 
 /* The icon shows the active theme: moon in blue while dark, sun in amber while light. */
-#UserProfile > .tp-theme-switch.tp-dark {
+:is(#UserProfile, #UnraidHeader) > .tp-theme-switch.tp-dark {
     color: var(--tp-primary, var(--brand-orange));
 }
 
-#UserProfile > .tp-theme-switch:not(.tp-dark) {
+:is(#UserProfile, #UnraidHeader) > .tp-theme-switch:not(.tp-dark) {
     color: #f59e0b;
 }
 
-#UserProfile > .tp-theme-switch:hover,
-#UserProfile > .tp-theme-switch:focus-visible {
+:is(#UserProfile, #UnraidHeader) > .tp-theme-switch:hover,
+:is(#UserProfile, #UnraidHeader) > .tp-theme-switch:focus-visible {
     border-color: currentColor;
 }
 
-#UserProfile > .tp-theme-switch .fa {
+:is(#UserProfile, #UnraidHeader) > .tp-theme-switch .fa {
     transition: transform 0.5s cubic-bezier(0.34, 1.56, 0.64, 1);
 }
 
-#UserProfile > .tp-theme-switch:hover .fa {
+:is(#UserProfile, #UnraidHeader) > .tp-theme-switch:hover .fa {
     transform: rotate(-20deg) scale(1.1);
 }
 
-#UserProfile > .tp-theme-switch.tp-busy {
+:is(#UserProfile, #UnraidHeader) > .tp-theme-switch.tp-busy {
     cursor: progress;
 }
 
-#UserProfile > .tp-theme-switch.tp-busy .fa {
+:is(#UserProfile, #UnraidHeader) > .tp-theme-switch.tp-busy .fa {
     animation: fa-spin 1s linear infinite;
 }
 
@@ -353,11 +353,32 @@ button.tp-fv-beta.tp-fv-conflict > .fa,
     color: var(--tp-warn-text, var(--orange-300));
 }
 
-/* The pill's dot replaces the play / stop icon; the spinner shown while a state changes stays. */
+/* The pill's dot replaces the play / stop icon. */
 .tp-enhance:where(:not(.tp-fvplus)) .inner > i.started:has(~ span.state),
 .tp-enhance:where(:not(.tp-fvplus)) .inner > i.stopped:has(~ span.state),
 .tp-enhance:where(:not(.tp-fvplus)) .inner > i.paused:has(~ span.state) {
     display: none;
+}
+
+/* While a container or VM starts, stops or restarts, Unraid turns its icon into a spinner (the
+   icon keeps its started / stopped class, so it stays hidden): the pill takes the accent colour
+   and its dot spins as a ring until the list is loaded again. The Docker tab's compact view
+   shows the state in its own status column, whose row enhance.js marks busy (tp-busy). */
+.tp-enhance:where(:not(.tp-fvplus)) .inner > i.fa-spin ~ span.state,
+tr.tp-busy .tp-pill {
+    color: var(--tp-primary, var(--link-text-color));
+    background-color: var(--tp-primary-soft, var(--mild-background-color));
+}
+
+.tp-enhance:where(:not(.tp-fvplus)) .inner > i.fa-spin ~ span.state:before,
+tr.tp-busy .tp-pill:before {
+    box-sizing: border-box;
+    width: 9px;
+    height: 9px;
+    border: 2px solid currentColor;
+    border-right-color: transparent;
+    background: none;
+    animation: fa-spin 0.8s linear infinite;
 }
 
 /* ---- Docker list: hidden until it is grouped, so it never flashes in Unraid's plain order.
@@ -385,6 +406,64 @@ button.tp-fv-beta.tp-fv-conflict > .fa,
 
 @keyframes tp-loader-spin {
     to { transform: rotate(360deg); }
+}
+
+/* Apps tab, sidebar layout: while Community Applications updates its catalogue it dims the
+   header (class "dim": half opacity and a greyscale filter). A filter makes an element the
+   reference for pinned children, so Unraid's logo, which Aurora pins over the sidebar from
+   inside the header, jumped into the top bar for as long as that took. The header keeps the
+   dimming without the filter. */
+.tp-sidebar #header.dim {
+    filter: none;
+}
+
+/* Modern App Store: its "no GitHub token" notice sits above the app grid, whose title the plugin
+   pulls up with a negative margin to line it up with the menu; the title ("All Apps") ended
+   up under the notice, with and without Aurora. While the notice shows, the grid starts below
+   it. */
+.tp-on-apps body.asga-active .ghstars-warning ~ #asga-view {
+    margin-top: 0 !important;
+}
+
+/* Apps tab with the Modern App Store plugin: until its view is drawn the plugin hides Community
+   Applications' search bar and menu and Unraid's own loading animation (html.asga-pre without
+   .asga-ready), so the page stayed empty for as long as the catalogue took. A spinner shows in
+   the middle of the window for that time, with "Loading apps" under it. It is drawn by the
+   body's ::after, so nothing is added to the page; the plugin's own 15 s failsafe ends it too. */
+.tp-on-apps.asga-pre:not(.asga-ready) body::after {
+    position: fixed;
+    top: 50%;
+    left: 50%;
+    z-index: 5;
+    box-sizing: border-box;
+    width: 5.2rem;
+    height: 5.2rem;
+    margin: -2.6rem 0 0 -2.6rem;
+    border: 4px solid var(--tp-border, rgba(128, 128, 128, 0.3));
+    border-top-color: var(--tp-primary, var(--brand-orange));
+    border-radius: 50%;
+    content: "";
+    pointer-events: none;
+    animation: tp-loader-spin 0.8s linear infinite;
+}
+
+.tp-on-apps.asga-pre:not(.asga-ready) body::before {
+    position: fixed;
+    top: calc(50% + 4rem);
+    right: 0;
+    left: 0;
+    z-index: 5;
+    color: var(--tp-muted, var(--alt-text-color));
+    font: 500 1.3rem var(--tp-font-heading, inherit);
+    text-align: center;
+    content: var(--tp-t-loading-apps, "Loading apps…");
+    pointer-events: none;
+}
+
+@media (prefers-reduced-motion: reduce) {
+    .tp-on-apps.asga-pre:not(.asga-ready) body::after {
+        animation-duration: 2.4s;
+    }
 }
 
 .tp-docker-loading {
@@ -438,6 +517,17 @@ button.tp-fv-beta.tp-fv-conflict > .fa,
     border-color: color-mix(in srgb, var(--tp-header-text, #ffffff) 12%, transparent);
     border-radius: 999px;
     background: color-mix(in srgb, var(--tp-header-text, #ffffff) 5%, transparent);
+}
+
+/* Unraid 7.4 and newer draw the whole header as one component (<unraid-header>), so the widget
+   is laid over it, after the logo block (enhance.js measures where that ends, #36). */
+#header > .tp-usage.tp-usage-header.tp-usage-over {
+    position: absolute;
+    top: 50%;
+    left: var(--tp-usage-left, 20rem);
+    z-index: 30;
+    margin: 0 0 0 2.4rem;
+    transform: translateY(-50%);
 }
 
 #header > .tp-usage.tp-usage-header .tp-usage-track {
@@ -1298,6 +1388,14 @@ table.dashboard > :where(tbody:not([data-fv-dashboard-layout]:not([data-fv-dashb
         text-overflow: ellipsis;
         white-space: nowrap;
     }
+    /* With a group icon (#40): arrow, icon, then the name with the count under it. */
+    #docker_containers.tp-compact .tp-group-head > button.tp-group-toggle.tp-has-icon {
+        grid-template-columns: auto auto minmax(0, 1fr);
+    }
+
+    #docker_containers.tp-compact .tp-group-toggle.tp-has-icon > .tp-group-icon { grid-row: 1 / span 2; grid-column: 2; }
+    #docker_containers.tp-compact .tp-group-toggle.tp-has-icon > :is(.tp-group-name, .tp-group-count) { grid-column: 3; }
+
     #docker_containers.tp-compact .tp-group-head > .tp-group-apps { grid-column: 2 / 5; }
     #docker_containers.tp-compact .tp-group-head > .tp-group-load { display: contents; }
     #docker_containers.tp-compact .tp-group-head .tp-group-cpu { grid-column: 5; }
@@ -1637,6 +1735,193 @@ nav.tabs > .tp-segment.tp-title-switch {
 
 .tp-group-head .tp-actions {
     margin-left: auto;
+}
+
+/* ---- Group icons (#40): in a section header between the arrow and the name, on the Dashboard's
+   group chips, and the picker that sets them. A symbol sits on a soft accent tile; an image
+   (a container's icon, an upload) fills its box without a tile. */
+.tp-group-icon {
+    display: inline-grid;
+    flex: none;
+    place-items: center;
+    width: 2.4rem;
+    height: 2.4rem;
+    overflow: hidden;
+    border-radius: 7px;
+    color: var(--tp-primary, var(--brand-orange));
+    font-size: 1.3rem;
+    background: color-mix(in srgb, var(--tp-primary, var(--brand-orange)) 14%, transparent);
+}
+
+.tp-group-icon[hidden] {
+    display: none;
+}
+
+.tp-group .tp-group-toggle .tp-group-icon .fa {
+    width: auto;
+    color: inherit;
+    font-size: inherit;
+    transform: none;
+    transition: none;
+}
+
+:is(.tp-group-icon, .tp-group-chip-icon).tp-icon-image {
+    background: transparent;
+}
+
+.tp-group-icon img {
+    width: 100%;
+    height: 100%;
+    object-fit: contain;
+}
+
+.tp-group-chip-icon img {
+    width: 2.8rem;
+    height: 2.8rem;
+    border-radius: 6px;
+    object-fit: contain;
+}
+
+.tp-modal.tp-icon-picker {
+    width: min(62rem, 100%);
+    overflow-y: auto;
+    overscroll-behavior: contain;
+}
+
+.tp-icon-picker-heading {
+    margin: 2rem 0 0.8rem;
+    color: var(--tp-muted, var(--alt-text-color));
+    font: 600 1.1rem var(--tp-font-heading, inherit);
+    letter-spacing: 0.08em;
+    text-align: left;
+    text-transform: uppercase;
+}
+
+.tp-icon-grid {
+    display: grid;
+    flex: none;
+    grid-template-columns: repeat(auto-fill, minmax(4.4rem, 1fr));
+    gap: 0.6rem;
+}
+
+.tp-modal button.tp-icon-choice {
+    display: grid;
+    place-items: center;
+    width: 100%;
+    min-width: 0;
+    height: auto;
+    aspect-ratio: 1;
+    margin: 0;
+    padding: 0.7rem;
+    border: 1px solid var(--tp-border, var(--border-color));
+    border-radius: 10px;
+    color: var(--text-color);
+    font-size: 1.8rem;
+    text-transform: none;
+    background: var(--tp-subtle, transparent);
+    box-shadow: none;
+    transition: border-color 0.2s, color 0.2s, transform 0.2s;
+}
+
+.tp-modal button.tp-icon-choice:hover,
+.tp-modal button.tp-icon-choice:focus-visible {
+    border-color: var(--tp-primary, var(--brand-orange));
+    color: var(--tp-primary, var(--brand-orange));
+    background: var(--tp-subtle, transparent);
+    box-shadow: none;
+    transform: translateY(-1px);
+}
+
+.tp-modal button.tp-icon-choice.tp-current {
+    border-color: var(--tp-primary, var(--brand-orange));
+    color: var(--tp-primary, var(--brand-orange));
+    box-shadow: 0 0 0 3px var(--tp-primary-soft, rgba(79, 139, 255, 0.2));
+}
+
+.tp-icon-choice img {
+    width: 100%;
+    height: 100%;
+    object-fit: contain;
+}
+
+.tp-icon-own {
+    display: flex;
+    flex: none;
+    flex-wrap: wrap;
+    align-items: center;
+    gap: 1rem;
+}
+
+.tp-icon-url {
+    display: flex;
+    flex: 1 1 26rem;
+    gap: 0.8rem;
+    min-width: 0;
+}
+
+.tp-modal .tp-icon-url input.tp-modal-input {
+    flex: 1 1 auto;
+    width: auto;
+    min-width: 0;
+    margin: 0;
+}
+
+.tp-modal .tp-icon-hint {
+    flex: none;
+    font-size: 1.2rem;
+}
+
+/* While an image is checked, uploaded or downloaded: a line of text and a bar, filled to the
+   share uploaded, or a moving stripe while the server works on it. */
+.tp-modal .tp-icon-status {
+    flex: none;
+    margin-top: 1.2rem;
+    color: var(--text-color);
+    overflow-wrap: anywhere;
+}
+
+.tp-icon-progress {
+    position: relative;
+    flex: none;
+    height: 0.8rem;
+    margin-top: 0.8rem;
+    overflow: hidden;
+    border-radius: 999px;
+    background: color-mix(in srgb, var(--text-color, #808080) 16%, transparent);
+}
+
+.tp-icon-progress[hidden],
+.tp-modal .tp-icon-status[hidden] {
+    display: none;
+}
+
+.tp-icon-progress-bar {
+    width: 0;
+    height: 100%;
+    border-radius: inherit;
+    background: var(--tp-gradient, var(--tp-primary, var(--brand-orange)));
+    transition: width 0.2s ease-out;
+}
+
+.tp-icon-progress.tp-indeterminate .tp-icon-progress-bar {
+    position: absolute;
+    inset: 0 auto 0 0;
+    width: 35%;
+    transition: none;
+    animation: tp-icon-progress 1.1s ease-in-out infinite;
+}
+
+@keyframes tp-icon-progress {
+    from { transform: translateX(-100%); }
+    to { transform: translateX(290%); }
+}
+
+@media (prefers-reduced-motion: reduce) {
+    .tp-icon-progress.tp-indeterminate .tp-icon-progress-bar {
+        width: 100%;
+        opacity: 0.6;
+        animation: none;
+    }
 }
 
 .tp-group-menu .fa {
@@ -2170,7 +2455,7 @@ tbody.tp-gpu [data-tp-idle]::after {
     color: var(--tp-muted, var(--alt-text-color));
     font-size: 1.3rem;
     font-weight: 500;
-    content: "idle";
+    content: var(--tp-t-idle, "idle");
 }
 
 /* Active apps: only while one is using the GPU (the plugin adds its icon then). */
@@ -2203,7 +2488,7 @@ table.dashboard tbody.tp-gpu > tr[class*="gpu-active-apps"] > td::before {
     font: 600 1rem var(--tp-font-heading, inherit);
     letter-spacing: 0.08em;
     text-transform: uppercase;
-    content: "Apps using the GPU";
+    content: var(--tp-t-gpu-apps, "Apps using the GPU");
 }
 
 table.dashboard tbody.tp-gpu > tr[class*="gpu-active-apps"] > td > span.gpu-img-span {
@@ -2702,6 +2987,41 @@ select.tp-select-open {
     animation: tp-select-down 0.16s cubic-bezier(0.16, 1, 0.3, 1);
 }
 
+/* Inside an open dialog (StaXX's editor) the list is a popover in the browser's top layer: placed
+   by the script, not centred as popovers are by default. "body" weighs these over the reset
+   Unraid's component sheet scopes to .unapi pages (`.unapi * { padding: 0; border: 0 solid }`),
+   where such dialogs live (#39). */
+body .tp-select-panel[popover] {
+    inset: auto;
+    margin: 0;
+    padding: 0.6rem;
+    border: 1px solid var(--tp-border, var(--border-color));
+}
+
+body .tp-select-panel[popover] .tp-select-option {
+    padding: 0.85rem 3.4rem 0.85rem 1.2rem;
+}
+
+body .tp-select-panel[popover] .tp-select-group {
+    padding: 1rem 1.2rem 0.4rem;
+}
+
+/* Plugin pages with an accent of their own (StaXX's orange, --sm-accent): the list and the open
+   select take the app's colour instead of Aurora's, with the same soft wash as Aurora's own. */
+.tp-select-panel.tp-app-accent {
+    --tp-primary: var(--tp-select-accent);
+    --tp-primary-soft: color-mix(in srgb, var(--tp-select-accent) 16%, transparent);
+}
+
+.staxx-scaffold select.tp-select-open {
+    --tp-primary: var(--sm-accent);
+    --tp-primary-soft: color-mix(in srgb, var(--sm-accent) 16%, transparent);
+}
+
+:root.Theme--white :is(.tp-select-panel.tp-app-accent, .staxx-scaffold select.tp-select-open) {
+    --tp-primary-soft: color-mix(in srgb, var(--tp-select-accent, var(--sm-accent)) 10%, transparent);
+}
+
 .tp-select-panel.tp-upwards {
     animation-name: tp-select-up;
 }
@@ -3005,8 +3325,23 @@ select.tp-select-open {
     background-color: var(--tp-danger-soft, transparent);
 }
 
-.tp-ct-modal .tp-ct-action.tp-ct-accent .fa {
+/* "Update" (only there when an update is available) in the amber of the "Update available" tag,
+   so it stands out from the other buttons (#33). */
+.tp-ct-modal .tp-ct-action.tp-ct-accent {
+    border-color: color-mix(in srgb, var(--tp-warn-text, #b45309) 45%, transparent);
     color: var(--tp-warn-text, #b45309);
+    background-color: var(--tp-warn-bg, #fef3c7);
+}
+
+.tp-ct-modal .tp-ct-action.tp-ct-accent .fa {
+    color: inherit;
+}
+
+.tp-ct-modal .tp-ct-action.tp-ct-accent:hover,
+.tp-ct-modal .tp-ct-action.tp-ct-accent:focus-visible {
+    border-color: var(--tp-warn-text, #b45309);
+    color: var(--tp-warn-text, #b45309);
+    background-color: color-mix(in srgb, var(--tp-warn-text, #b45309) 22%, var(--tp-warn-bg, #fef3c7));
 }
 
 .tp-ct-modal .tp-ct-link:after {
@@ -3741,6 +4076,64 @@ select.tp-select-open {
     background-color: var(--tp-subtle, transparent);
 }
 
+/* The column headings sort the list (#46): plain text buttons with an arrow on the sorted one. */
+#dockerAllocations .tp-alloc-columns button.tp-alloc-sort {
+    display: inline-flex;
+    align-items: center;
+    justify-self: start;
+    gap: 0.6rem;
+    min-width: 0;
+    min-height: 0;
+    margin: 0;
+    padding: 0.3rem 0;
+    border: 0;
+    border-radius: 6px;
+    color: inherit;
+    font: inherit;
+    letter-spacing: inherit;
+    line-height: 1.4;
+    text-transform: inherit;
+    background: none;
+    box-shadow: none;
+    cursor: pointer;
+}
+
+#dockerAllocations .tp-alloc-columns button.tp-alloc-sort:is(:hover, :focus-visible, .tp-sort-up, .tp-sort-down) {
+    color: var(--tp-text, var(--text-color));
+    background: none;
+    box-shadow: none;
+}
+
+#dockerAllocations .tp-alloc-columns button.tp-alloc-sort:focus-visible {
+    outline: 2px solid var(--tp-primary, var(--brand-orange));
+    outline-offset: 3px;
+}
+
+/* The arrow: hidden, faint under the pointer, in the accent colour on the sorted column. */
+.tp-alloc-sort::after {
+    content: "";
+    flex: none;
+    width: 0;
+    height: 0;
+    border: 0.4rem solid transparent;
+    border-top-width: 0;
+    border-bottom: 0.55rem solid currentColor;
+    opacity: 0;
+}
+
+.tp-alloc-sort:is(:hover, :focus-visible)::after {
+    opacity: 0.45;
+}
+
+.tp-alloc-sort:is(.tp-sort-up, .tp-sort-down)::after {
+    border-bottom-color: var(--tp-primary, var(--brand-orange));
+    opacity: 1;
+}
+
+.tp-alloc-sort.tp-sort-down::after {
+    rotate: 180deg;
+}
+
 .tp-alloc-name {
     display: flex;
     flex-wrap: wrap;
@@ -3838,8 +4231,11 @@ select.tp-select-open {
         gap: 0.6rem 1rem;
     }
 
+    /* No columns here: the headings become a row of sort buttons above the cards. */
     .tp-alloc-row.tp-alloc-columns {
-        display: none;
+        display: flex;
+        flex-wrap: wrap;
+        gap: 0.4rem 1.6rem;
     }
 
     .tp-alloc-ip {
@@ -4087,10 +4483,11 @@ select.tp-select-open {
     text-transform: uppercase;
 }
 
-/* The core rows flow into a grid: the tile's rows become blocks, the core rows share a line. */
+/* The core rows flow into a grid: the tile's rows become blocks, the core rows share a line.
+   --tp-core-min is the width the widest core tile needs, measured by enhance.js (#38). */
 table.dashboard > tbody.tp-cpu-tile {
     display: grid !important;
-    grid-template-columns: repeat(auto-fill, minmax(10.5rem, 1fr));
+    grid-template-columns: repeat(auto-fill, minmax(min(100%, max(10.5rem, var(--tp-core-min, 0px))), 1fr));
     column-gap: 0.6rem;
 }
 
@@ -4148,6 +4545,7 @@ tbody.tp-cpu-tile > tr.tp-core span.w26 {
     margin: 0;
     color: var(--tp-muted);
     font: 600 1.15rem/1.2 var(--tp-font-heading);
+    font-variant-numeric: tabular-nums; /* same width for every label of the same length (#38) */
     white-space: nowrap;
 }
 
