@@ -747,6 +747,23 @@ tr.tp-busy .tp-pill:before {
     gap: 0.8rem;
 }
 
+/* Docker: "Check for Updates" and "Update All" beside the search field (enhance.js clicks
+   Unraid's own buttons at the bottom of the list). Hidden until the list has loaded, dimmed
+   while Unraid loads it again or there is nothing to update. */
+.tp-tools .tp-update-tool[hidden],
+.tp-tools .tp-update-tool .tp-tab-count[hidden] {
+    display: none;
+}
+
+.tp-tools .tp-update-tool {
+    white-space: nowrap;
+}
+
+.tp-tools .tp-update-tool:disabled {
+    cursor: default;
+    opacity: 0.45;
+}
+
 /* ---- Docker: compact container list
    Unraid's own table and rows stay in place; each row becomes a grid, so columns can be hidden
    and reordered without rebuilding anything. Cells added by enhance.js carry .tp-extra. */

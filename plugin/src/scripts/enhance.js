@@ -1749,6 +1749,42 @@
     });
     const tools = element('div', 'tp-tools');
     tools.append(search);
+    // Unraid's "Check for Updates" and "Update All" buttons, also beside the search field, so they
+    // are at hand without scrolling to the bottom of the list. They click Unraid's own buttons, so
+    // Unraid's dialogs and checks are the same; they follow those buttons' state (shown once the
+    // list has loaded, "Update All" dimmed while there is nothing to update).
+    let updateAllCount = null;
+    ['checkAll', 'updateAll'].forEach(function (id) {
+      const native = document.getElementById(id);
+      if (!native || native.tagName !== 'INPUT') return;
+      const button = element('button', 'tp-tab tp-update-tool');
+      const label = element('span', '', native.value || (id === 'checkAll' ? t('Check for Updates') : t('Update All')));
+      button.append(label);
+      if (id === 'updateAll') {
+        // How many containers have an update waiting, like the counts on the filter tabs.
+        updateAllCount = element('span', 'tp-tab-count', '');
+        updateAllCount.hidden = true;
+        button.append(' ', updateAllCount);
+      }
+      button.type = 'button';
+      button.dataset.native = id;
+      button.setAttribute('aria-selected', 'true');
+      button.addEventListener('click', function () {
+        if (!native.disabled) native.click();
+      });
+      // Unraid keeps its buttons hidden until the list has loaded once and disables them while
+      // it loads again.
+      let shown = false;
+      const sync = function () {
+        if (native.style.display !== 'none') shown = true;
+        button.hidden = !shown;
+        button.disabled = native.disabled;
+        if (native.value) label.textContent = native.value;
+      };
+      new MutationObserver(sync).observe(native, { attributes: true, attributeFilter: ['style', 'disabled', 'value'] });
+      sync();
+      tools.append(button);
+    });
     if (canCompact) {
       const viewButton = element('button', 'tp-tab');
       viewButton.type = 'button';
@@ -2212,6 +2248,10 @@
       const running = rows.filter(function (item) { return item.running; }).length;
       const paused = rows.filter(function (item) { return item.paused; }).length;
       const updates = rows.filter(function (item) { return item.update; }).length;
+      if (updateAllCount) {
+        updateAllCount.textContent = String(updates);
+        updateAllCount.hidden = !updates;
+      }
       const stopped = rows.length - running - paused;
 
       const strip = summaryStrip('tp-docker-summary', t('Docker summary'), [
