@@ -4191,9 +4191,16 @@
         bottom: 12.2rem !important;
     }
 
-    /* While the footer is fixed to the window, the two sit side by side at its right end: over
-       the page they covered whatever ended at its right edge (FolderView Plus's Tools button at
-       the end of the Docker list). The footer keeps that end free for them. */
+    /* "Back to top" is shown whenever "Move to end" is, not only once the page has been scrolled
+       (Unraid shows it after the first scroll and hides it again at the top), so the pair always
+       appears together on pages long enough to scroll. */
+    body:has(a.move_to_end:is([style*="inline"], [style*="block"])) a.back_to_top {
+        display: grid !important;
+        opacity: 1 !important;
+    }
+
+    /* While the footer is fixed to the window, "Move to end" sits at its right end (the footer
+       keeps that end free) and "Back to top" right above it. */
     @media (min-width: 768px) {
         a:is(.move_to_end, .back_to_top) {
             right: 1.6rem !important;
@@ -4204,13 +4211,15 @@
             box-shadow: none;
         }
 
+        /* "Back to top" sits right above "Move to end", over the page's right edge. */
         a.back_to_top {
-            right: 5.4rem !important;
-            bottom: 0.6rem !important;
+            right: 1.6rem !important;
+            bottom: 4.4rem !important;
+            box-shadow: var(--tp-shadow-lg);
         }
 
         #footer {
-            padding-right: 10rem;
+            padding-right: 6rem;
         }
     }
 
