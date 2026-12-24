@@ -147,6 +147,7 @@ plg = f"""<?xml version='1.0' standalone='yes'?>
 
 <CHANGES>
 ###{version}
+- Fixed: on some phones (seen on an iPhone through a Cloudflare tunnel) the Docker tab had no toolbar, sorting or hiding, and other parts of the theme stopped part-way. A script put in front of the page replaced the browser's way of adding text to the page with one that fails; the theme now works around it.
 - Troubleshooting: adding ?auroradebug to a page's address lists the theme's script errors on the page itself (handy on phones).
 - The "Back to top" arrow is shown together with the "Move to end" arrow on every page long enough to scroll, not only after the page has been scrolled, and it sits right above it instead of beside it.
 - Docker tab: "Check for Updates" and "Update All" buttons beside the search field, so they can be reached without scrolling to the bottom of the list. "Update All" shows how many containers have an update waiting.

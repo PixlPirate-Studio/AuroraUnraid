@@ -174,6 +174,57 @@ document.documentElement.classList.add('tp-qa-pending');
 setTimeout(function () { document.documentElement.classList.remove('tp-qa-pending'); }, 5000);
 try { if (localStorage.getItem('auroraunraid.caCollapsed') === '1') document.documentElement.classList.add('tp-ca-collapsed'); } catch (error) { /* private mode */ }
 </script>
+<script>
+// Some pages get a script ahead of everything else (from a proxy or tunnel in front of the
+// server, or a browser add-on) that replaces the browser's own append, prepend, before, after,
+// replaceWith and replaceChildren with versions that fail when given plain text, as in
+// el.append('text ', child). The theme's scripts do that all the time, so on such pages they
+// stopped part-way (seen on an iPhone through a Cloudflare tunnel: no Docker toolbar, no
+// sorting). When one of these is not the browser's own, calls that include text are done here
+// with appendChild and insertBefore; all other calls still go to the replaced version.
+(function () {
+  function isNative(fn) { return typeof fn === 'function' && /\[native code\]/.test(Function.prototype.toString.call(fn)); }
+  function hasText(args) {
+    for (var i = 0; i < args.length; i++) if (!(args[i] instanceof Element)) return true;
+    return false;
+  }
+  function nodes(args) {
+    var list = [];
+    for (var i = 0; i < args.length; i++) list.push(args[i] instanceof Node ? args[i] : document.createTextNode(String(args[i])));
+    return list;
+  }
+  var fallbacks = {
+    append: function (list) { for (var i = 0; i < list.length; i++) this.appendChild(list[i]); },
+    prepend: function (list) { var first = this.firstChild; for (var i = 0; i < list.length; i++) this.insertBefore(list[i], first); },
+    before: function (list) { var parent = this.parentNode; if (!parent) return; for (var i = 0; i < list.length; i++) parent.insertBefore(list[i], this); },
+    after: function (list) { var parent = this.parentNode; if (!parent) return; var next = this.nextSibling; for (var i = 0; i < list.length; i++) parent.insertBefore(list[i], next); },
+    replaceWith: function (list) { var parent = this.parentNode; if (!parent) return; for (var i = 0; i < list.length; i++) if (list[i] !== this) parent.insertBefore(list[i], this); if (list.indexOf(this) < 0) parent.removeChild(this); },
+    replaceChildren: function (list) { while (this.firstChild) this.removeChild(this.firstChild); for (var i = 0; i < list.length; i++) this.appendChild(list[i]); }
+  };
+  var patched = [];
+  function fix() {
+  [Element.prototype, Document.prototype, DocumentFragment.prototype, CharacterData.prototype].forEach(function (proto) {
+    Object.keys(fallbacks).forEach(function (name) {
+      var current = proto[name];
+      if (!Object.prototype.hasOwnProperty.call(proto, name) || typeof current !== 'function' || isNative(current) || current.auroraSafe) return;
+      var fallback = fallbacks[name];
+      var safe = function () {
+        if (!hasText(arguments)) return current.apply(this, arguments);
+        fallback.call(this, nodes(arguments));
+      };
+      safe.auroraSafe = true;
+      proto[name] = safe;
+      patched.push(name);
+    });
+  });
+  }
+  fix();
+  // A script that loads later may replace them only then: the theme's scripts check again when
+  // they start (enhance.js).
+  window.auroraFixDom = fix;
+  window.auroraDomPatched = patched;
+})();
+</script>
 <script defer src="<?php autov('/plugins/AuroraUnraid/scripts/ui-tweaks.js') ?>"></script>
 <script>
 // "tp-topbar" while the menu is a bar across the top: always in the top layout, and in the

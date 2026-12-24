@@ -12,7 +12,8 @@
   function report(where, error) {
     console.error('AuroraUnraid:', where, error);
     if (!DEBUG) return;
-    const text = error && error.stack ? String(error.stack) : String(error && error.message || error);
+    const message = error && error.message ? String(error.message) : String(error);
+    const text = message + (error && error.stack ? '\n' + String(error.stack) : '');
     problems.push(where + ': ' + text.split('\n').slice(0, 4).join('\n'));
     showProblems();
   }
@@ -5420,6 +5421,8 @@
    * others or Unraid's scripts.
    */
   function start() {
+    // Puts the browser's own way of adding text back if a script replaced it (AuroraUnraid.page).
+    try { if (typeof window.auroraFixDom === 'function') window.auroraFixDom(); } catch (error) { report('dom check', error); }
     const info = pageInfo();
     [function () { topBar(info); }, themeSwitch, function () { serverCard(info); }, function () { pageHeading(info); }, function () { folderViewBeta(info); }, function () { panelFavourites(info); }, function () { panelSearch(info); }, function () { usersPage(info); }, selectLists, lockState, docker, dockerPorts, vmViewSwitch, vmGroups, vmDetails, mainTables, arrayOperations, dashboardSummary, dashboardCharts, dashboardCpu, dashboardCores, dashboardContainers, dashboardUpdates, dockerUpdateWatch, keepListScroll, dashboardDockerOrder, dashboardVmGroups, dashboardMemory, dashboardGpu, dashboardVmUsage, dashboardFans, diskLocationBays, sectionRows, externalLinkDialog, caOverlay, caLayout, helpButton, navTitles, usageBar, navProgress, pluginRecheck, function () { toolText(info); }].forEach(function (enhancer, index) {
       // One failing enhancer must not stop the others or the page's own scripts.
@@ -5436,6 +5439,7 @@
         'docker table: ' + Boolean(table) + ', list: ' + Boolean(document.getElementById('docker_list')) + ', columns: ' + (head ? head.children.length : '-'),
         'folder view: ' + JSON.stringify(view || null) + ', plus: ' + folderViewPlus() + ', active: ' + folderViewActive(),
         'theme toolbar: ' + Boolean(document.querySelector('.tp-toolbar')) + ', summary: ' + Boolean(document.getElementById('tp-docker-summary')),
+        'replaced by another script, worked around: ' + ((window.auroraDomPatched || []).join(', ') || 'none'),
       ].join('\n'));
       showProblems();
     }
