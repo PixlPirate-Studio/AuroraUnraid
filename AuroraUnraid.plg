@@ -3,7 +3,7 @@
 
 <PLUGIN name="AuroraUnraid"
         author="Tunefish, modified by thepixlpirate"
-        version="2026.12.23.0229"
+        version="2026.12.24.2142"
         launch="Settings/AuroraUnraidSettings"
         pluginURL="https://raw.githubusercontent.com/PixlPirate-Studio/AuroraUnraid/release/AuroraUnraid.plg"
         support="https://github.com/PixlPirate-Studio/AuroraUnraid/issues"
@@ -11,7 +11,8 @@
         min="7.2.0">
 
 <CHANGES>
-###2026.12.23.0229
+###2026.12.24.2142
+- Troubleshooting: adding ?auroradebug to a page's address lists the theme's script errors on the page itself (handy on phones).
 - The "Back to top" arrow is shown together with the "Move to end" arrow on every page long enough to scroll, not only after the page has been scrolled, and it sits right above it instead of beside it.
 - Docker tab: "Check for Updates" and "Update All" buttons beside the search field, so they can be reached without scrolling to the bottom of the list. "Update All" shows how many containers have an update waiting.
 - Brought in the original Aurora Theme's updates up to its 2026.12.07 release: group icons, status pills that spin while a container or VM starts or stops, the amber Update button, Unraid 7.4 header support, login page accent colour and custom-login.css, Apps tab fixes for Community Applications and Modern App Store, update notification choice, translations (Simplified Chinese), sortable Docker allocations and many smaller fixes.
@@ -135,10 +136,10 @@ for OLD in Tunefish-Future-Theme Aurora-Theme; do
   fi
 done
 old=$(sed -n 's/^[[:space:]]*version="\([^"]*\)".*/\1/p' /boot/config/plugins/AuroraUnraid.plg 2>/dev/null | head -n 1)
-if [[ "$old" =~ ^[0-9]{4}\.[0-9]{2}\.[0-9]{2}[A-Za-z0-9._-]*$ && "$old" != "2026.12.23.0229" ]]; then
+if [[ "$old" =~ ^[0-9]{4}\.[0-9]{2}\.[0-9]{2}[A-Za-z0-9._-]*$ && "$old" != "2026.12.24.2142" ]]; then
   from=$(sed -n 's/.*"from":"\([^"]*\)".*/\1/p' /boot/config/plugins/AuroraUnraid/updated.json 2>/dev/null)
   [[ "$from" =~ ^[0-9]{4}\.[0-9]{2}\.[0-9]{2}[A-Za-z0-9._-]*$ ]] || from=$old
-  printf '{"from":"%s","to":"%s","time":%s}\n' "$from" "2026.12.23.0229" "$(date +%s)" > /boot/config/plugins/AuroraUnraid/updated.json
+  printf '{"from":"%s","to":"%s","time":%s}\n' "$from" "2026.12.24.2142" "$(date +%s)" > /boot/config/plugins/AuroraUnraid/updated.json
 fi
 cat > /usr/local/emhttp/plugins/AuroraUnraid/AuroraUnraid.page <<'AURORA_UNRAID_EOF'
 Menu="Buttons"
@@ -486,7 +487,7 @@ if (in_array(rtrim((string) parse_url($_SERVER['REQUEST_URI'] ?? '', PHP_URL_PAT
 <?php if ($auroraClasses): ?>
 <script>document.documentElement.classList.add(...<?= json_encode($auroraClasses) ?>);</script>
 <?php endif; ?>
-<?php if (substr('2026.12.23.0229', -4) === '-dev'): ?>
+<?php if (substr('2026.12.24.2142', -4) === '-dev'): ?>
 <?php // A dev build (version "...-dev", set by plugin/build.py) is installed: a "Dev" badge in the
       // top bar, linking to the settings, where the update channel goes back to stable. ?>
 <style id="aurora-dev-badge">
@@ -508,7 +509,7 @@ document.addEventListener('DOMContentLoaded', function () {
   var badge = document.createElement('a');
   badge.className = 'tp-dev-badge';
   badge.href = '/Settings/AuroraUnraidSettings';
-  badge.title = <?= aurora_tj('AuroraUnraid dev build {0}: a test version, installed because the update channel is set to dev builds. Click to change it.', '2026.12.23.0229') ?>;
+  badge.title = <?= aurora_tj('AuroraUnraid dev build {0}: a test version, installed because the update channel is set to dev builds. Click to change it.', '2026.12.24.2142') ?>;
   badge.innerHTML = '<i aria-hidden="true"></i><span>Aurora</span><b>Dev</b>';
   // Where it goes: with the sidebar shown, on its own line under Unraid's version (the version
   // row has room for the version and its update notice only); otherwise in
@@ -7703,6 +7704,39 @@ cat > /usr/local/emhttp/plugins/AuroraUnraid/scripts/enhance.js <<'AURORA_UNRAID
 (function () {
   'use strict';
 
+  // Troubleshooting: with "?auroradebug" added to a page's address, the theme lists on the page
+  // itself every error its scripts run into and how the Docker tab was set up, for phones and
+  // tablets where the browser's console is out of reach. Without it nothing is shown.
+  const DEBUG = /[?&]auroradebug\b/i.test(location.search);
+  const problems = [];
+  /** Notes an error of the theme's scripts (and of the page while troubleshooting). */
+  function report(where, error) {
+    console.error('AuroraUnraid:', where, error);
+    if (!DEBUG) return;
+    const text = error && error.stack ? String(error.stack) : String(error && error.message || error);
+    problems.push(where + ': ' + text.split('\n').slice(0, 4).join('\n'));
+    showProblems();
+  }
+  /** Shows the notes above the page's content (troubleshooting only). */
+  function showProblems() {
+    if (!DEBUG || !document.body) return;
+    let box = document.getElementById('tp-debug');
+    if (!box) {
+      box = document.createElement('pre');
+      box.id = 'tp-debug';
+      box.style.cssText = 'position:relative;z-index:10;margin:1rem;padding:1rem;white-space:pre-wrap;word-break:break-word;font:12px/1.4 monospace;color:#fff;background:#3a1220;border:1px solid #e5484d;border-radius:8px;user-select:text;-webkit-user-select:text';
+      const host = document.getElementById('displaybox') || document.body;
+      host.prepend(box);
+    }
+    box.textContent = 'AuroraUnraid troubleshooting\n' + (problems.length ? problems.join('\n\n') : 'No errors.');
+  }
+  if (DEBUG) {
+    window.addEventListener('error', function (event) {
+      report('page error (' + String(event.filename || '').split('/').pop() + ':' + event.lineno + ':' + event.colno + ')', event.error || event.message);
+    });
+    window.addEventListener('unhandledrejection', function (event) { report('promise', event.reason); });
+  }
+
   // ".../plugins/<plugin>/scripts/enhance.js" -> ".../plugins/<plugin>", for the plugin's endpoints.
   const PLUGIN_BASE = ((document.currentScript && document.currentScript.src) || '').replace(/\/scripts\/[^/]*$/, '');
 
@@ -13088,10 +13122,24 @@ cat > /usr/local/emhttp/plugins/AuroraUnraid/scripts/enhance.js <<'AURORA_UNRAID
    */
   function start() {
     const info = pageInfo();
-    [function () { topBar(info); }, themeSwitch, function () { serverCard(info); }, function () { pageHeading(info); }, function () { folderViewBeta(info); }, function () { panelFavourites(info); }, function () { panelSearch(info); }, function () { usersPage(info); }, selectLists, lockState, docker, dockerPorts, vmViewSwitch, vmGroups, vmDetails, mainTables, arrayOperations, dashboardSummary, dashboardCharts, dashboardCpu, dashboardCores, dashboardContainers, dashboardUpdates, dockerUpdateWatch, keepListScroll, dashboardDockerOrder, dashboardVmGroups, dashboardMemory, dashboardGpu, dashboardVmUsage, dashboardFans, diskLocationBays, sectionRows, externalLinkDialog, caOverlay, caLayout, helpButton, navTitles, usageBar, navProgress, pluginRecheck, function () { toolText(info); }].forEach(function (enhancer) {
+    [function () { topBar(info); }, themeSwitch, function () { serverCard(info); }, function () { pageHeading(info); }, function () { folderViewBeta(info); }, function () { panelFavourites(info); }, function () { panelSearch(info); }, function () { usersPage(info); }, selectLists, lockState, docker, dockerPorts, vmViewSwitch, vmGroups, vmDetails, mainTables, arrayOperations, dashboardSummary, dashboardCharts, dashboardCpu, dashboardCores, dashboardContainers, dashboardUpdates, dockerUpdateWatch, keepListScroll, dashboardDockerOrder, dashboardVmGroups, dashboardMemory, dashboardGpu, dashboardVmUsage, dashboardFans, diskLocationBays, sectionRows, externalLinkDialog, caOverlay, caLayout, helpButton, navTitles, usageBar, navProgress, pluginRecheck, function () { toolText(info); }].forEach(function (enhancer, index) {
       // One failing enhancer must not stop the others or the page's own scripts.
-      try { enhancer(); } catch (error) { console.error('AuroraUnraid:', error); }
+      try { enhancer(); } catch (error) { report('enhancer ' + (enhancer.name || '#' + index), error); }
     });
+    if (DEBUG) {
+      // How the Docker tab was set up: each of these decides whether the theme's view is used.
+      const table = document.getElementById('docker_containers');
+      const head = table && table.querySelector('thead tr');
+      const view = window.auroraDockerView;
+      problems.unshift([
+        'browser: ' + navigator.userAgent,
+        'page: ' + location.pathname + ', width ' + window.innerWidth,
+        'docker table: ' + Boolean(table) + ', list: ' + Boolean(document.getElementById('docker_list')) + ', columns: ' + (head ? head.children.length : '-'),
+        'folder view: ' + JSON.stringify(view || null) + ', plus: ' + folderViewPlus() + ', active: ' + folderViewActive(),
+        'theme toolbar: ' + Boolean(document.querySelector('.tp-toolbar')) + ', summary: ' + Boolean(document.getElementById('tp-docker-summary')),
+      ].join('\n'));
+      showProblems();
+    }
   }
 
   if (document.readyState === 'loading') document.addEventListener('DOMContentLoaded', start);
@@ -28612,7 +28660,7 @@ cat > /boot/config/plugins/AuroraUnraid/stats.cron <<'AURORA_UNRAID_EOF'
 AURORA_UNRAID_EOF
 /usr/bin/php /usr/local/emhttp/plugins/AuroraUnraid/scripts/schedule.php
 echo ""
-echo "AuroraUnraid 2026.12.23.0229 is installed."
+echo "AuroraUnraid 2026.12.24.2142 is installed."
 echo "Settings: Settings > User Utilities > AuroraUnraid"
 echo ""
 ]]>
