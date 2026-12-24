@@ -3,6 +3,39 @@
 (function () {
   'use strict';
 
+  // Troubleshooting: with "?auroradebug" added to a page's address, the theme lists on the page
+  // itself every error its scripts run into and how the Docker tab was set up, for phones and
+  // tablets where the browser's console is out of reach. Without it nothing is shown.
+  const DEBUG = /[?&]auroradebug\b/i.test(location.search);
+  const problems = [];
+  /** Notes an error of the theme's scripts (and of the page while troubleshooting). */
+  function report(where, error) {
+    console.error('AuroraUnraid:', where, error);
+    if (!DEBUG) return;
+    const text = error && error.stack ? String(error.stack) : String(error && error.message || error);
+    problems.push(where + ': ' + text.split('\n').slice(0, 4).join('\n'));
+    showProblems();
+  }
+  /** Shows the notes above the page's content (troubleshooting only). */
+  function showProblems() {
+    if (!DEBUG || !document.body) return;
+    let box = document.getElementById('tp-debug');
+    if (!box) {
+      box = document.createElement('pre');
+      box.id = 'tp-debug';
+      box.style.cssText = 'position:relative;z-index:10;margin:1rem;padding:1rem;white-space:pre-wrap;word-break:break-word;font:12px/1.4 monospace;color:#fff;background:#3a1220;border:1px solid #e5484d;border-radius:8px;user-select:text;-webkit-user-select:text';
+      const host = document.getElementById('displaybox') || document.body;
+      host.prepend(box);
+    }
+    box.textContent = 'AuroraUnraid troubleshooting\n' + (problems.length ? problems.join('\n\n') : 'No errors.');
+  }
+  if (DEBUG) {
+    window.addEventListener('error', function (event) {
+      report('page error (' + String(event.filename || '').split('/').pop() + ':' + event.lineno + ':' + event.colno + ')', event.error || event.message);
+    });
+    window.addEventListener('unhandledrejection', function (event) { report('promise', event.reason); });
+  }
+
   // ".../plugins/<plugin>/scripts/enhance.js" -> ".../plugins/<plugin>", for the plugin's endpoints.
   const PLUGIN_BASE = ((document.currentScript && document.currentScript.src) || '').replace(/\/scripts\/[^/]*$/, '');
 
@@ -5388,10 +5421,24 @@
    */
   function start() {
     const info = pageInfo();
-    [function () { topBar(info); }, themeSwitch, function () { serverCard(info); }, function () { pageHeading(info); }, function () { folderViewBeta(info); }, function () { panelFavourites(info); }, function () { panelSearch(info); }, function () { usersPage(info); }, selectLists, lockState, docker, dockerPorts, vmViewSwitch, vmGroups, vmDetails, mainTables, arrayOperations, dashboardSummary, dashboardCharts, dashboardCpu, dashboardCores, dashboardContainers, dashboardUpdates, dockerUpdateWatch, keepListScroll, dashboardDockerOrder, dashboardVmGroups, dashboardMemory, dashboardGpu, dashboardVmUsage, dashboardFans, diskLocationBays, sectionRows, externalLinkDialog, caOverlay, caLayout, helpButton, navTitles, usageBar, navProgress, pluginRecheck, function () { toolText(info); }].forEach(function (enhancer) {
+    [function () { topBar(info); }, themeSwitch, function () { serverCard(info); }, function () { pageHeading(info); }, function () { folderViewBeta(info); }, function () { panelFavourites(info); }, function () { panelSearch(info); }, function () { usersPage(info); }, selectLists, lockState, docker, dockerPorts, vmViewSwitch, vmGroups, vmDetails, mainTables, arrayOperations, dashboardSummary, dashboardCharts, dashboardCpu, dashboardCores, dashboardContainers, dashboardUpdates, dockerUpdateWatch, keepListScroll, dashboardDockerOrder, dashboardVmGroups, dashboardMemory, dashboardGpu, dashboardVmUsage, dashboardFans, diskLocationBays, sectionRows, externalLinkDialog, caOverlay, caLayout, helpButton, navTitles, usageBar, navProgress, pluginRecheck, function () { toolText(info); }].forEach(function (enhancer, index) {
       // One failing enhancer must not stop the others or the page's own scripts.
-      try { enhancer(); } catch (error) { console.error('AuroraUnraid:', error); }
+      try { enhancer(); } catch (error) { report('enhancer ' + (enhancer.name || '#' + index), error); }
     });
+    if (DEBUG) {
+      // How the Docker tab was set up: each of these decides whether the theme's view is used.
+      const table = document.getElementById('docker_containers');
+      const head = table && table.querySelector('thead tr');
+      const view = window.auroraDockerView;
+      problems.unshift([
+        'browser: ' + navigator.userAgent,
+        'page: ' + location.pathname + ', width ' + window.innerWidth,
+        'docker table: ' + Boolean(table) + ', list: ' + Boolean(document.getElementById('docker_list')) + ', columns: ' + (head ? head.children.length : '-'),
+        'folder view: ' + JSON.stringify(view || null) + ', plus: ' + folderViewPlus() + ', active: ' + folderViewActive(),
+        'theme toolbar: ' + Boolean(document.querySelector('.tp-toolbar')) + ', summary: ' + Boolean(document.getElementById('tp-docker-summary')),
+      ].join('\n'));
+      showProblems();
+    }
   }
 
   if (document.readyState === 'loading') document.addEventListener('DOMContentLoaded', start);

@@ -147,6 +147,7 @@ plg = f"""<?xml version='1.0' standalone='yes'?>
 
 <CHANGES>
 ###{version}
+- Troubleshooting: adding ?auroradebug to a page's address lists the theme's script errors on the page itself (handy on phones).
 - The "Back to top" arrow is shown together with the "Move to end" arrow on every page long enough to scroll, not only after the page has been scrolled, and it sits right above it instead of beside it.
 - Docker tab: "Check for Updates" and "Update All" buttons beside the search field, so they can be reached without scrolling to the bottom of the list. "Update All" shows how many containers have an update waiting.
 - Brought in the original Aurora Theme's updates up to its 2026.12.07 release: group icons, status pills that spin while a container or VM starts or stops, the amber Update button, Unraid 7.4 header support, login page accent colour and custom-login.css, Apps tab fixes for Community Applications and Modern App Store, update notification choice, translations (Simplified Chinese), sortable Docker allocations and many smaller fixes.
