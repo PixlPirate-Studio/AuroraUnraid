@@ -14,6 +14,8 @@ $auroraCustomDir = '/boot/config/plugins/AuroraUnraid';
 $auroraClasses = [];
 if (($aurora['layout'] ?? 'top') == 'sidebar') $auroraClasses[] = 'tp-sidebar';
 if (($aurora['enhance'] ?? 'yes') == 'yes') $auroraClasses[] = 'tp-enhance';
+// Disk Location's Dashboard tile as the plugin draws it, without Aurora's cards (#48).
+if (($aurora['disklocation'] ?? 'aurora') == 'plugin') $auroraClasses[] = 'tp-disklocation-plugin';
 // Display Settings, "Favorites enabled" set to No also turns off the theme's starred cards.
 if (($display['favorites'] ?? 'yes') == 'no') $auroraClasses[] = 'tp-no-favourites';
 // The page, from the first part of the address ("/Apps/..." gives tp-on-apps), so rules that
@@ -91,6 +93,18 @@ foreach (['clear-sans', 'bitstream'] as $auroraFamily) {
 :root:root:root { --tp-font-body: clear-sans, system-ui, -apple-system, "Segoe UI", sans-serif; --tp-font-heading: var(--tp-font-body); }
 </style>
 <?php endif; ?>
+<?php
+// Fonts from the plugin's settings, "Custom" (#50): the text, heading and code fonts by name,
+// installed on the device or uploaded on the settings page (include/FontsLib.php). The names
+// only ever hold letters, digits, spaces, dots, hyphens and underscores.
+if (($aurora['font'] ?? 'aurora') === 'custom') {
+    @include_once '/usr/local/emhttp/plugins/AuroraUnraid/include/FontsLib.php';
+    $auroraFontCss = function_exists('aurora_fonts_css') ? aurora_fonts_css($aurora, aurora_fonts(), '/plugins/AuroraUnraid/include/fonts.php') : '';
+    if ($auroraFontCss !== '') {
+        echo "<style id=\"aurora-fonts\">\n$auroraFontCss\n</style>\n";
+    }
+}
+?>
 <?php endif; ?>
 <?php
 // ---- Fork additions: hidden top bar items, Quick Actions order, hidden Docker groups, ...

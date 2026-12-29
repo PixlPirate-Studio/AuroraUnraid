@@ -1450,6 +1450,15 @@ table.dashboard > :where(tbody:not([data-fv-dashboard-layout]:not([data-fv-dashb
         flex-basis: 100%;
         content: "";
     }
+
+    /* Groups inside groups take smaller steps; their icons line up under the name. */
+    .tp-group-nested {
+        --tp-group-indent: 1.6rem;
+    }
+
+    .tp-group-nested .tp-group-head .tp-group-apps {
+        padding-left: calc(2.4rem + var(--tp-group-depth, 0) * var(--tp-group-indent));
+    }
 }
 
 .tp-app-icon {
@@ -1537,7 +1546,25 @@ table.dashboard span.outer.solid.tp-update > span.hand::before {
     height: 1.3rem;
 }
 
+/* A container whose icon is a font icon (Font Awesome or Unraid's icon font) instead of an image. */
+.tp-app-icon.tp-app-glyph {
+    display: grid;
+    place-items: center;
+    border-radius: 6px;
+    background: var(--tp-neutral-bg, rgba(127, 127, 127, 0.15));
+    color: var(--tp-text, inherit);
+}
+
+.tp-app-icon.tp-app-glyph > i {
+    font-size: 1.3rem;
+    line-height: 1;
+}
+
 /* Stopped: greyed out, without a dot. */
+.tp-app-icon.tp-app-stopped.tp-app-glyph > i {
+    opacity: 0.45;
+}
+
 .tp-app-icon.tp-app-stopped img {
     opacity: 0.45;
     filter: grayscale(1);
@@ -1724,6 +1751,28 @@ nav.tabs > .tp-segment.tp-title-switch {
     background: var(--tp-primary, var(--link-text-color));
     box-shadow: 0 0 0 3px var(--tp-primary-soft, rgba(79, 139, 255, 0.2));
     pointer-events: none;
+}
+
+/* Groups inside groups (#47): the name, and the grip with it, move right one step per level
+   (--tp-group-depth, set by updateSectionHeader). Only these move, so in the compact view the
+   sums stay under the CPU and Memory columns. A line in the accent colour marks the levels. */
+.tp-group-nested .tp-group-head > button.tp-group-toggle {
+    margin-left: calc(var(--tp-group-depth, 0) * var(--tp-group-indent, 2.6rem));
+}
+
+.tp-group-nested .tp-group-grip {
+    left: calc(-0.4rem + var(--tp-group-depth, 0) * var(--tp-group-indent, 2.6rem));
+}
+
+.tp-group-nested .tp-group-head::before {
+    position: absolute;
+    top: 0.2rem;
+    bottom: 0.2rem;
+    left: calc(var(--tp-group-depth, 0) * var(--tp-group-indent, 2.6rem) - 1.1rem);
+    width: 2px;
+    border-radius: 1px;
+    background: color-mix(in srgb, var(--tp-primary, var(--brand-orange)) 45%, transparent);
+    content: "";
 }
 
 /* A long group name ends in "…" (the whole name is the tooltip); the count stays beside it. */
@@ -1943,6 +1992,12 @@ nav.tabs > .tp-segment.tp-title-switch {
 
 .tp-group-menu .fa {
     margin-right: 0.8rem;
+}
+
+/* A group inside another (#47) is indented in the menus under its parent (weighted above the
+   theme's padding for every menu entry). */
+:root .dropdown-menu.tp-group-menu a[style*="--tp-menu-depth"] {
+    padding-left: calc(0.8rem + var(--tp-menu-depth, 0) * 1.6rem);
 }
 
 /* ---- Dialogs opened by enhance.js (new group, rename, confirmations) */

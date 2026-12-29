@@ -236,6 +236,8 @@
 :root:is(.Theme--black, .Theme--white) {
     --tp-font-body: "Inter", system-ui, -apple-system, "Segoe UI", sans-serif;
     --tp-font-heading: "Space Grotesk", var(--tp-font-body);
+    /* Code, logs and command output; the "Custom" fonts setting can name another one (#50). */
+    --tp-font-mono: ui-monospace, "SFMono-Regular", Menlo, Consolas, monospace;
     /* The accent gradient carries button text (--tp-primary-text), so it ends in
        --tp-gradient-end where --tp-primary-ii would be too light behind that text (White:
        white text on cyan). */
@@ -1120,7 +1122,7 @@
         border: 1px solid var(--tp-border);
         border-radius: var(--tp-r-md);
         color: var(--tp-text);
-        font: 1.2rem/1.6 ui-monospace, SFMono-Regular, "JetBrains Mono", Consolas, monospace;
+        font: 1.2rem/1.6 var(--tp-font-mono);
         background-color: var(--tp-bg);
         box-shadow: inset 0 1px 4px rgba(0, 0, 0, 0.35);
         scrollbar-width: thin;
@@ -1153,7 +1155,7 @@
     .sweet-alert.nchan pre .logLine {
         margin: 0;
         color: var(--tp-text);
-        font: 1.2rem/1.6 ui-monospace, SFMono-Regular, "JetBrains Mono", Consolas, monospace;
+        font: 1.2rem/1.6 var(--tp-font-mono);
         text-align: left;
         white-space: pre-wrap;
     }
@@ -1652,40 +1654,6 @@
             min-width: 0;
         }
 
-        /* Array and pool tiles: Unraid gives the four value columns 18% each (as min- and
-           max-width), which cut off "healthy" and "Utilization". SMART shows only its thumb
-           (the text is its tooltip), so status ("standby", a pool member's state) and
-           utilization (its value and bar) get the room. Only the list rows: the first row
-           holds the tile header. */
-        table.dashboard > tbody:is(#array_list, [id^="pool_list"]) > tr:not(:first-child) > td > span:nth-child(1) {
-            min-width: 25%;
-            max-width: 25%;
-        }
-
-        table.dashboard > tbody:is(#array_list, [id^="pool_list"]) > tr:not(:first-child) > td > span:nth-child(2) {
-            min-width: 25%;
-            max-width: 25%;
-        }
-
-        table.dashboard > tbody:is(#array_list, [id^="pool_list"]) > tr:not(:first-child) > td > span:nth-child(3) {
-            min-width: 12%;
-            max-width: 12%;
-        }
-
-        table.dashboard > tbody:is(#array_list, [id^="pool_list"]) > tr:not(:first-child) > td > span:nth-child(4) {
-            min-width: 13%;
-            max-width: 13%;
-        }
-
-        table.dashboard > tbody:is(#array_list, [id^="pool_list"]) > tr:not(:first-child) > td > span:nth-child(5) {
-            min-width: 25%;
-            max-width: 25%;
-        }
-
-        table.dashboard > tbody:is(#array_list, [id^="pool_list"]) [id^="text-"] {
-            display: none;
-        }
-
         /* Shares and Users tiles (name, description and two short columns; other tiles with a
            header row, such as plugin tiles, keep theirs): the description gives up room so the
            last two columns fit. */
@@ -1702,6 +1670,65 @@
         table.dashboard > tbody:has(> tr.header > td > span.w26 + span.w44 + span.w18 + span:not([class])) > tr:not(:first-child) > td > span:nth-child(3) {
             min-width: 21%;
             max-width: 21%;
+        }
+    }
+
+    /* Array and pool tiles: Unraid gives the four value columns 18% each (as min- and
+       max-width). In a narrow tile that cut off "healthy" and "Utilization" and left the usage
+       bar a few pixels long. There SMART shows only its thumb (the text is its tooltip), so
+       status ("standby", a pool member's state) and utilization (its value and bar) get the
+       room. A tile is narrow on a phone, when two tiles stand side by side on a tablet, and
+       beside the open sidebar; those layouts set the variables below, all others keep
+       Unraid's widths. Only the list rows: the first row holds the tile header. */
+    table.dashboard > tbody:is(#array_list, [id^="pool_list"]) > tr:not(:first-child) > td > span:nth-child(1) {
+        min-width: var(--tp-dash-device, 26%);
+        max-width: var(--tp-dash-device, 26%);
+    }
+
+    table.dashboard > tbody:is(#array_list, [id^="pool_list"]) > tr:not(:first-child) > td > span:nth-child(2) {
+        min-width: var(--tp-dash-status, 18%);
+        max-width: var(--tp-dash-status, 18%);
+    }
+
+    table.dashboard > tbody:is(#array_list, [id^="pool_list"]) > tr:not(:first-child) > td > span:nth-child(3) {
+        min-width: var(--tp-dash-temp, 18%);
+        max-width: var(--tp-dash-temp, 18%);
+    }
+
+    table.dashboard > tbody:is(#array_list, [id^="pool_list"]) > tr:not(:first-child) > td > span:nth-child(4) {
+        min-width: var(--tp-dash-smart, 18%);
+        max-width: var(--tp-dash-smart, 18%);
+    }
+
+    table.dashboard > tbody:is(#array_list, [id^="pool_list"]) > tr:not(:first-child) > td > span:nth-child(5) {
+        min-width: var(--tp-dash-usage, 18%);
+        max-width: var(--tp-dash-usage, 18%);
+    }
+
+    table.dashboard > tbody:is(#array_list, [id^="pool_list"]) [id^="text-"] {
+        display: var(--tp-dash-smart-text, inline);
+    }
+
+    /* Narrow tiles: one column on a phone, two side by side on a tablet (Unraid's grid from
+       768px). */
+    @media (max-width: 599px), (min-width: 768px) and (max-width: 1023px) {
+        --tp-dash-device: 25%;
+        --tp-dash-status: 25%;
+        --tp-dash-temp: 12%;
+        --tp-dash-smart: 13%;
+        --tp-dash-usage: 25%;
+        --tp-dash-smart-text: none;
+    }
+
+    /* Two tiles side by side next to the open sidebar. */
+    @media (min-width: 1024px) and (max-width: 1279px) {
+        &.tp-sidebar:not(.tp-sidebar-collapsed) {
+            --tp-dash-device: 25%;
+            --tp-dash-status: 25%;
+            --tp-dash-temp: 12%;
+            --tp-dash-smart: 13%;
+            --tp-dash-usage: 25%;
+            --tp-dash-smart-text: none;
         }
     }
 
@@ -2116,12 +2143,25 @@
         position: relative;
         top: 0;
         display: block;
+        padding-right: 0;
         color: var(--tp-text);
         font-size: 1.25rem;
         font-weight: 600;
         font-variant-numeric: tabular-nums;
         line-height: 1.5;
+        white-space: nowrap;
         text-align: right;
+    }
+
+    /* Unraid's device tables have a fixed layout and cut off whatever does not fit a cell, so
+       the value and its bar keep to the cell, and the Used and Free columns (the last two) are
+       wide enough for the widest value ("17,98 TB"): "7.44 TB" read "7.44 TE" (#52). */
+    table.disk_status .usage-disk:not(.sys, .mm) {
+        min-width: 0;
+    }
+
+    table.disk_status thead tr:first-child > td:nth-last-child(-n + 2) {
+        width: 8.8rem;
     }
 
     /* Array usage in the menu (Display Settings, "Show array utilization indicator"), first
@@ -2611,131 +2651,140 @@
     }
 
     /* ======================================================================
-       Disk Location plugin, dashboard tile: every tray slot becomes a small card. The plugin's
-       grid (rows, columns, order) is kept, since it mirrors the physical case.
+       Disk Location plugin, dashboard tile: every tray slot becomes a small card. What the user
+       set up in Disk Location stays (#48): the grid (rows, columns, order, it mirrors the
+       physical case), where each group sits (the plugin's inline float and alignment) and the
+       bays' colours (the plugin's inline background, also its warning blinking). The setting
+       "Disk Location tile: the plugin's own look" (tp-disklocation-plugin) leaves the tile alone.
        ====================================================================== */
-    #tblDiskLocation .dl-group-wrap {
-        display: block;
-        float: none !important;
-        padding: 0 !important;
-    }
+    &:not(.tp-disklocation-plugin) {
+        #tblDiskLocation .dl-group-wrap {
+            margin-bottom: 1.6rem;
+        }
 
-    #tblDiskLocation .dl-group-wrap + .dl-group-wrap {
-        margin-top: 1.6rem;
-    }
+        #tblDiskLocation .dl-group-wrap[style*="float: left"] {
+            margin-right: 2.4rem;
+        }
 
-    /* Group name above its slots */
-    #tblDiskLocation .dl-group-wrap > div:first-child {
-        margin: 0 0 0.8rem;
-        color: var(--tp-muted);
-        font: 600 1.05rem var(--tp-font-heading);
-        letter-spacing: 0.1em;
-        text-align: left !important;
-        text-transform: uppercase;
-    }
+        #tblDiskLocation .dl-group-wrap[style*="float: right"] {
+            margin-left: 2.4rem;
+        }
 
-    #tblDiskLocation .dl-group-wrap > div:first-child:before {
-        content: var(--tp-t-group, "Group") " ";
-    }
+        /* Group name above its slots ("hide" in Disk Location leaves it empty: no "Group" then) */
+        #tblDiskLocation .dl-group-wrap > div:first-child {
+            margin: 0 0 0.8rem;
+            color: var(--tp-muted);
+            font: 600 1.05rem var(--tp-font-heading);
+            letter-spacing: 0.1em;
+            text-transform: uppercase;
+        }
 
-    #tblDiskLocation .grid-container {
-        gap: 0.6rem;
-        justify-content: start !important;
-    }
+        #tblDiskLocation .dl-group-wrap > div:first-child > b:not(:empty):before {
+            content: var(--tp-t-group, "Group") " ";
+        }
 
-    #tblDiskLocation .grid-container > div,
-    #tblDiskLocation :is(.flex-container-layout_h, .flex-container-layout_v) {
-        margin: 0;
-    }
+        /* enhance.js (diskLocationBays) shrinks every group alike when the widest one does not
+           fit the tile, so a long row is never cut off and bays keep one size. */
+        #tblDiskLocation .grid-container {
+            gap: 0.6rem;
+            zoom: var(--tp-dl-zoom, 1);
+        }
 
-    #tblDiskLocation :is(.flex-container-layout_h, .flex-container-layout_v) > div {
-        box-sizing: border-box;
-        display: flex;
-        flex-direction: row;
-        align-items: center;
-        justify-content: space-between;
-        gap: 0.6rem;
-        width: 7.6rem !important;
-        height: 4rem !important;
-        margin: 0;
-        padding: 0 1.1rem;
-        border: 1px solid var(--tp-border);
-        border-radius: 10px;
-        background: var(--tp-subtle) !important;
-        animation: none !important;
-        transition: transform 0.35s var(--tp-ease), border-color 0.35s var(--tp-ease), box-shadow 0.35s var(--tp-ease);
-    }
+        #tblDiskLocation .grid-container > div,
+        #tblDiskLocation :is(.flex-container-layout_h, .flex-container-layout_v) {
+            margin: 0;
+        }
 
-    #tblDiskLocation :is(.flex-container-layout_h, .flex-container-layout_v) > div:hover {
-        border-color: var(--tp-primary);
-        box-shadow: var(--tp-shadow-sm);
-        transform: translateY(-1px);
-    }
+        #tblDiskLocation :is(.flex-container-layout_h, .flex-container-layout_v) > div {
+            box-sizing: border-box;
+            display: flex;
+            flex-direction: row;
+            align-items: center;
+            justify-content: space-between;
+            gap: 0.6rem;
+            width: 7.6rem !important;
+            height: 4rem !important;
+            margin: 0;
+            padding: 0 1.1rem;
+            border: 1px solid var(--tp-border);
+            border-radius: 10px;
+            transition: transform 0.35s var(--tp-ease), border-color 0.35s var(--tp-ease), box-shadow 0.35s var(--tp-ease);
+        }
 
-    /* Bays of a group with standing drives ("vertical" tray direction): the same card, standing,
-       with the state dot above the bay number (#42) */
-    #tblDiskLocation .flex-container-layout_v > div {
-        flex-direction: column;
-        justify-content: center;
-        gap: 0.4rem;
-        width: 4.8rem !important;
-        height: 6rem !important;
-        padding: 0.6rem 0;
-    }
+        #tblDiskLocation :is(.flex-container-layout_h, .flex-container-layout_v) > div:hover {
+            border-color: var(--tp-primary);
+            box-shadow: var(--tp-shadow-sm);
+            transform: translateY(-1px);
+        }
 
-    #tblDiskLocation :is(.flex-container-middle_h, .flex-container-middle_v) {
-        display: none;
-    }
+        /* A bay the user hid in Disk Location stays invisible. */
+        #tblDiskLocation :is(.flex-container-layout_h, .flex-container-layout_v) > div[style*="border-color: transparent"] {
+            border-color: transparent;
+            box-shadow: none;
+            transform: none;
+        }
 
-    #tblDiskLocation .flex-container-start,
-    #tblDiskLocation .flex-container-end {
-        display: flex;
-        align-items: center;
-        min-height: 0;
-    }
+        /* Bays of a group with standing drives ("vertical" tray direction): the same card,
+           standing, with the state dot above the bay number (#42) */
+        #tblDiskLocation .flex-container-layout_v > div {
+            flex-direction: column;
+            justify-content: center;
+            gap: 0.4rem;
+            width: 4.8rem !important;
+            height: 6rem !important;
+            padding: 0.6rem 0;
+        }
 
-    #tblDiskLocation i.orb-disklocation {
-        font-size: 1rem;
-    }
+        #tblDiskLocation :is(.flex-container-middle_h, .flex-container-middle_v) {
+            display: none;
+        }
 
-    #tblDiskLocation .flex-container-end b {
-        color: var(--tp-text);
-        font: 600 1.4rem var(--tp-font-heading);
-        font-variant-numeric: tabular-nums;
-    }
+        #tblDiskLocation .flex-container-start,
+        #tblDiskLocation .flex-container-end {
+            display: flex;
+            align-items: center;
+            min-height: 0;
+        }
 
-    /* Empty bays fade back; bays with a drive take the colour of its state (the colours of the
-       bay's orbs, listed by enhance.js in data-tp-orbs; without page enhancements the bays keep
-       the plugin's look). */
-    #tblDiskLocation :is(.flex-container-layout_h, .flex-container-layout_v) > div[data-tp-orbs~="grey"] {
-        opacity: 0.55;
-    }
+        #tblDiskLocation i.orb-disklocation {
+            font-size: 1rem;
+        }
 
-    #tblDiskLocation :is(.flex-container-layout_h, .flex-container-layout_v) > div[data-tp-orbs~="grey"] .flex-container-end b {
-        color: var(--tp-muted);
-        font-weight: 500;
-    }
+        #tblDiskLocation .flex-container-end b {
+            font: 600 1.4rem var(--tp-font-heading);
+            font-variant-numeric: tabular-nums;
+        }
 
-    #tblDiskLocation :is(.flex-container-layout_h, .flex-container-layout_v) > div[data-tp-orbs~="green"] {
-        border-color: var(--tp-success-text);
-        background: color-mix(in srgb, var(--tp-success-bg) 70%, var(--tp-subtle)) !important;
-    }
+        /* The bay number in white or black, whichever reads better on the bay's colour (picked
+           by enhance.js in data-tp-ink; the colours are the user's, not the palette's). */
+        #tblDiskLocation [data-tp-ink="light"] .flex-container-end b {
+            color: #fff;
+        }
 
-    #tblDiskLocation :is(.flex-container-layout_h, .flex-container-layout_v) > div[data-tp-orbs~="yellow"] {
-        border-color: var(--tp-warn-text);
-        background: color-mix(in srgb, var(--tp-warn-bg) 80%, var(--tp-subtle)) !important;
-        box-shadow: 0 0 0 3px color-mix(in srgb, var(--tp-warn-text) 18%, transparent);
-    }
+        #tblDiskLocation [data-tp-ink="dark"] .flex-container-end b {
+            color: #111;
+        }
 
-    #tblDiskLocation :is(.flex-container-layout_h, .flex-container-layout_v) > div[data-tp-orbs~="red"] {
-        border-color: var(--tp-danger);
-        background: color-mix(in srgb, var(--tp-danger-soft) 100%, var(--tp-subtle)) !important;
-        box-shadow: 0 0 0 3px var(--tp-danger-soft);
-    }
+        /* Empty bays fade back; a drive with a warning or a problem gets a ring in that colour,
+           a new drive (blue) the accent's border (the colours of the bay's orbs, listed by
+           enhance.js in data-tp-orbs). */
+        #tblDiskLocation :is(.flex-container-layout_h, .flex-container-layout_v) > div[data-tp-orbs~="grey"] {
+            opacity: 0.55;
+        }
 
-    #tblDiskLocation :is(.flex-container-layout_h, .flex-container-layout_v) > div[data-tp-orbs~="blue"] {
-        border-color: var(--tp-primary);
-        background: color-mix(in srgb, var(--tp-primary-soft) 100%, var(--tp-subtle)) !important;
+        #tblDiskLocation :is(.flex-container-layout_h, .flex-container-layout_v) > div[data-tp-orbs~="yellow"] {
+            border-color: var(--tp-warn-text);
+            box-shadow: 0 0 0 3px color-mix(in srgb, var(--tp-warn-text) 35%, transparent);
+        }
+
+        #tblDiskLocation :is(.flex-container-layout_h, .flex-container-layout_v) > div[data-tp-orbs~="red"] {
+            border-color: var(--tp-danger);
+            box-shadow: 0 0 0 3px color-mix(in srgb, var(--tp-danger) 45%, transparent);
+        }
+
+        #tblDiskLocation :is(.flex-container-layout_h, .flex-container-layout_v) > div[data-tp-orbs~="blue"] {
+            border-color: var(--tp-primary);
+        }
     }
 
     /* ======================================================================
@@ -3099,6 +3148,17 @@
         content: "\f1f8";
     }
 
+    /* File manager editor (Browse, open a text file): Unraid tells Ace to use "bitstream",
+       which the theme points at Inter. Ace places the cursor as if every letter were as wide as
+       the one it measured, so with Inter's letters the cursor drifted right of the clicked
+       letter, further along the line (#53). Ace writes the font into the editor's style
+       attribute, hence !important; editors of other plugins with a font of their own keep it. */
+    .ace_editor[style*="bitstream"] {
+        font-family: var(--tp-font-mono) !important;
+        letter-spacing: 0;
+        font-variant-ligatures: none;
+    }
+
     /* ======================================================================
        Command output in settings forms (btrfs device stats, filesystem usage, balance status
        on a disk's page, ...): monospaced, so the columns line up, in an inset panel. Unraid sets
@@ -3113,7 +3173,7 @@
         border: 1px solid var(--tp-border);
         border-radius: var(--tp-r-md);
         color: var(--tp-text);
-        font: 1.2rem/1.6 ui-monospace, "SFMono-Regular", Menlo, Consolas, monospace;
+        font: 1.2rem/1.6 var(--tp-font-mono);
         white-space: pre;
         background-color: var(--tp-subtle);
         scrollbar-width: thin;
@@ -4319,7 +4379,7 @@
         border: 1px solid var(--tp-border);
         border-radius: 8px;
         color: var(--tp-muted);
-        font: 500 1.2rem ui-monospace, "SFMono-Regular", Menlo, Consolas, monospace;
+        font: 500 1.2rem var(--tp-font-mono);
         background-color: var(--tp-subtle) !important;
         cursor: pointer;
     }
@@ -4347,7 +4407,7 @@
     #displaybox fieldset:where(:not(.unapi *)),
     #displaybox .logLine {
         color: var(--tp-text);
-        font-family: ui-monospace, "SFMono-Regular", Menlo, Consolas, monospace;
+        font-family: var(--tp-font-mono);
         font-size: 1.2rem;
         line-height: 1.7;
     }
@@ -4800,7 +4860,7 @@
         border: 1px solid var(--tp-border);
         border-radius: 6px;
         color: var(--tp-text);
-        font: 500 0.92em ui-monospace, "SFMono-Regular", Menlo, Consolas, monospace;
+        font: 500 0.92em var(--tp-font-mono);
         background: var(--tp-subtle);
     }
 
@@ -4845,7 +4905,7 @@
         border: 1px solid var(--tp-border);
         border-radius: 12px;
         color: var(--tp-text);
-        font: 1.2rem/1.6 ui-monospace, "SFMono-Regular", Menlo, Consolas, monospace;
+        font: 1.2rem/1.6 var(--tp-font-mono);
         background: var(--tp-subtle);
     }
 
@@ -4885,7 +4945,7 @@
 
     .tp-tool-text table.pre td:first-child {
         color: var(--tp-muted);
-        font: 500 1.2rem/1.5 ui-monospace, "SFMono-Regular", Menlo, Consolas, monospace;
+        font: 500 1.2rem/1.5 var(--tp-font-mono);
         white-space: nowrap;
     }
 
@@ -4910,7 +4970,7 @@
         border: 1px solid var(--tp-border);
         border-radius: 6px;
         color: var(--tp-text);
-        font: 500 0.92em ui-monospace, "SFMono-Regular", Menlo, Consolas, monospace;
+        font: 500 0.92em var(--tp-font-mono);
         background: var(--tp-subtle);
     }
 
@@ -5044,7 +5104,7 @@
         border: 1px solid var(--tp-border);
         border-radius: 12px;
         color: var(--tp-text);
-        font: 1.25rem/1.65 ui-monospace, "SFMono-Regular", Menlo, Consolas, monospace;
+        font: 1.25rem/1.65 var(--tp-font-mono);
         background: var(--tp-subtle);
     }
 
@@ -5096,7 +5156,7 @@
 
     .tp-collect-desc em {
         color: var(--tp-text);
-        font: 500 0.92em ui-monospace, "SFMono-Regular", Menlo, Consolas, monospace;
+        font: 500 0.92em var(--tp-font-mono);
         font-style: normal;
     }
 
