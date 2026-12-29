@@ -3,7 +3,7 @@
 
 <PLUGIN name="AuroraUnraid"
         author="Tunefish, modified by thepixlpirate"
-        version="2026.12.24.2213"
+        version="2026.12.29.1133"
         launch="Settings/AuroraUnraidSettings"
         pluginURL="https://raw.githubusercontent.com/PixlPirate-Studio/AuroraUnraid/release/AuroraUnraid.plg"
         support="https://github.com/PixlPirate-Studio/AuroraUnraid/issues"
@@ -11,7 +11,8 @@
         min="7.2.0">
 
 <CHANGES>
-###2026.12.24.2213
+###2026.12.29.1133
+- Brought in the original Aurora Theme's updates up to its 2026.12.28 release: groups inside groups on the Docker and VMs tabs, custom fonts (Settings, Fonts: Custom), Spanish translation, the Disk Location tile setting, group header icons that follow the containers' icons, an end to Unraid's missing-icon loop, full Used and Free values on Main, and the file editor's cursor fix.
 - Fixed: on some phones (seen on an iPhone through a Cloudflare tunnel) the Docker tab had no toolbar, sorting or hiding, and other parts of the theme stopped part-way. A script put in front of the page replaced the browser's way of adding text to the page with one that fails; the theme now works around it.
 - Troubleshooting: adding ?auroradebug to a page's address lists the theme's script errors on the page itself (handy on phones).
 - The "Back to top" arrow is shown together with the "Move to end" arrow on every page long enough to scroll, not only after the page has been scrolled, and it sits right above it instead of beside it.
@@ -110,6 +111,15 @@
 - Docker editor, "Show docker allocations": a click on a column heading (Container, Network, Address, Ports) sorts the list by it, a second click reverses the order. Addresses sort as numbers, ports by the lowest published port, and containers without an address or ports stay at the end. The order holds while you filter; on a phone the headings are a row of buttons above the list (#46).
 - Unraid in a language other than English: the theme recognises the page again. It read the current tab from the menu's text, which Unraid translates, so page headings lost their description, sub-pages showed the tab's name as their title, and the search on Settings and Tools, favourites and the Users page layout were missing. It now goes by the menu entry's address. The Dashboard's summary shows the array's usage in every language (it looked for the English words "used of"), and tile headings in Chinese, Japanese and Korean no longer break in the middle of a word (#44).
 - Translations: the theme's own text (its settings page, the Stats page, labels and dialogs on the Dashboard, Docker and VMs tabs) can now be translated and follows Unraid's language (Settings, Display Settings). Simplified Chinese (zh_CN) is included, reviewed by a native speaker (thanks to gldl137); every other language keeps reading English. A language is one file, see docs/translating.md on GitHub for how to add or correct one (#44).
+- Docker and VMs tabs: groups can sit inside other groups, three levels deep. The new button in a group's header puts the group into another one, back to the top level, or makes a new group inside it. A group shows indented under its parent; its count, icons, CPU and memory and its start and stop buttons include the groups inside it, and closing it hides them too. Deleting a group moves the groups inside it up one level. The Dashboard keeps one chip per group (#47).
+- Dashboard, Disk Location plugin tile: Aurora's look keeps what you set up in Disk Location: the colours of the bays, where each group sits, and its blinking for drives with warnings. The bay numbers are in white or black, whichever reads better on the colour; drives with a warning or a problem get a yellow or red ring. A long row of bays is no longer cut off at the right: the groups shrink to fit the tile. Hidden bays stay hidden. The new setting "Disk Location tile" (Settings, Aurora Theme) can leave the tile entirely to the plugin's own look (#48).
+- Docker tab: starting, stopping or restarting a container no longer closes the "Ungrouped" section. Its containers disappeared after such an action (and came back after the next one) while the section still showed as open; this came with groups inside groups in 2026.12.19.1213.
+- Translations: Spanish (Spain, es_ES) is included, thanks to PoMpls. It shows when Unraid is set to Spanish (Settings, Display Settings) (#49).
+- Docker tab, VMs tab and Dashboard: the small container icons in a group's header follow the containers' own icons. An icon that once showed Unraid's "no image" picture kept it until the container was started or stopped, then switched back; containers with a font icon instead of a picture showed "no image" there all the time.
+- Settings: the new Fonts choice "Custom" lets you pick the fonts for text, headings and code yourself, such as JetBrains Mono for code. Type the name of a font installed on your computer, or upload a font file (WOFF2, WOFF, TTF or OTF, up to 2 MB) on the settings page; uploaded fonts are kept on the flash drive and work on every device. Choosing "Custom" and each upload first show a short note on what custom fonts can and cannot do (#50).
+- Docker tab, Dashboard and every other page: on servers where Unraid's "no image" picture (question.png) does not load, a container without an icon of its own no longer asks for it hundreds of times a second, which made icons flicker and filled the browser console with errors. Aurora shows its own grey placeholder instead.
+- Main: the Used and Free values above the usage bars show in full again; on phones, tablets and next to the sidebar their last letters were cut off ("7.44 TE" instead of "7.44 TB") (#52). Dashboard: in the array and pool tiles the utilization bar is long enough to read when two tiles stand side by side (tablets, next to the sidebar).
+- Browse: in the file editor the text cursor stays on the letter you click; it used to drift further to the right along a line, because the editor showed Aurora's text font instead of a monospaced one (#53).
 </CHANGES>
 
 <!-- Install: write all plugin files. Generated by plugin/build.py; edit the sources, not this file. -->
@@ -137,10 +147,10 @@ for OLD in Tunefish-Future-Theme Aurora-Theme; do
   fi
 done
 old=$(sed -n 's/^[[:space:]]*version="\([^"]*\)".*/\1/p' /boot/config/plugins/AuroraUnraid.plg 2>/dev/null | head -n 1)
-if [[ "$old" =~ ^[0-9]{4}\.[0-9]{2}\.[0-9]{2}[A-Za-z0-9._-]*$ && "$old" != "2026.12.24.2213" ]]; then
+if [[ "$old" =~ ^[0-9]{4}\.[0-9]{2}\.[0-9]{2}[A-Za-z0-9._-]*$ && "$old" != "2026.12.29.1133" ]]; then
   from=$(sed -n 's/.*"from":"\([^"]*\)".*/\1/p' /boot/config/plugins/AuroraUnraid/updated.json 2>/dev/null)
   [[ "$from" =~ ^[0-9]{4}\.[0-9]{2}\.[0-9]{2}[A-Za-z0-9._-]*$ ]] || from=$old
-  printf '{"from":"%s","to":"%s","time":%s}\n' "$from" "2026.12.24.2213" "$(date +%s)" > /boot/config/plugins/AuroraUnraid/updated.json
+  printf '{"from":"%s","to":"%s","time":%s}\n' "$from" "2026.12.29.1133" "$(date +%s)" > /boot/config/plugins/AuroraUnraid/updated.json
 fi
 cat > /usr/local/emhttp/plugins/AuroraUnraid/AuroraUnraid.page <<'AURORA_UNRAID_EOF'
 Menu="Buttons"
@@ -159,6 +169,8 @@ $auroraCustomDir = '/boot/config/plugins/AuroraUnraid';
 $auroraClasses = [];
 if (($aurora['layout'] ?? 'top') == 'sidebar') $auroraClasses[] = 'tp-sidebar';
 if (($aurora['enhance'] ?? 'yes') == 'yes') $auroraClasses[] = 'tp-enhance';
+// Disk Location's Dashboard tile as the plugin draws it, without Aurora's cards (#48).
+if (($aurora['disklocation'] ?? 'aurora') == 'plugin') $auroraClasses[] = 'tp-disklocation-plugin';
 // Display Settings, "Favorites enabled" set to No also turns off the theme's starred cards.
 if (($display['favorites'] ?? 'yes') == 'no') $auroraClasses[] = 'tp-no-favourites';
 // The page, from the first part of the address ("/Apps/..." gives tp-on-apps), so rules that
@@ -236,6 +248,18 @@ foreach (['clear-sans', 'bitstream'] as $auroraFamily) {
 :root:root:root { --tp-font-body: clear-sans, system-ui, -apple-system, "Segoe UI", sans-serif; --tp-font-heading: var(--tp-font-body); }
 </style>
 <?php endif; ?>
+<?php
+// Fonts from the plugin's settings, "Custom" (#50): the text, heading and code fonts by name,
+// installed on the device or uploaded on the settings page (include/FontsLib.php). The names
+// only ever hold letters, digits, spaces, dots, hyphens and underscores.
+if (($aurora['font'] ?? 'aurora') === 'custom') {
+    @include_once '/usr/local/emhttp/plugins/AuroraUnraid/include/FontsLib.php';
+    $auroraFontCss = function_exists('aurora_fonts_css') ? aurora_fonts_css($aurora, aurora_fonts(), '/plugins/AuroraUnraid/include/fonts.php') : '';
+    if ($auroraFontCss !== '') {
+        echo "<style id=\"aurora-fonts\">\n$auroraFontCss\n</style>\n";
+    }
+}
+?>
 <?php endif; ?>
 <?php
 // ---- Fork additions: hidden top bar items, Quick Actions order, hidden Docker groups, ...
@@ -539,7 +563,7 @@ if (in_array(rtrim((string) parse_url($_SERVER['REQUEST_URI'] ?? '', PHP_URL_PAT
 <?php if ($auroraClasses): ?>
 <script>document.documentElement.classList.add(...<?= json_encode($auroraClasses) ?>);</script>
 <?php endif; ?>
-<?php if (substr('2026.12.24.2213', -4) === '-dev'): ?>
+<?php if (substr('2026.12.29.1133', -4) === '-dev'): ?>
 <?php // A dev build (version "...-dev", set by plugin/build.py) is installed: a "Dev" badge in the
       // top bar, linking to the settings, where the update channel goes back to stable. ?>
 <style id="aurora-dev-badge">
@@ -561,7 +585,7 @@ document.addEventListener('DOMContentLoaded', function () {
   var badge = document.createElement('a');
   badge.className = 'tp-dev-badge';
   badge.href = '/Settings/AuroraUnraidSettings';
-  badge.title = <?= aurora_tj('AuroraUnraid dev build {0}: a test version, installed because the update channel is set to dev builds. Click to change it.', '2026.12.24.2213') ?>;
+  badge.title = <?= aurora_tj('AuroraUnraid dev build {0}: a test version, installed because the update channel is set to dev builds. Click to change it.', '2026.12.29.1133') ?>;
   badge.innerHTML = '<i aria-hidden="true"></i><span>Aurora</span><b>Dev</b>';
   // Where it goes: with the sidebar shown, on its own line under Unraid's version (the version
   // row has room for the version and its update notice only); otherwise in
@@ -716,14 +740,190 @@ document.getElementById('tft-accent').addEventListener('input', function () {
 </script>
 
 _(Fonts)_:
-: <select name="font">
+: <select name="font" id="tft-font">
   <?=mk_option($aurora['font'] ?? 'aurora', "aurora", _("Aurora: Inter and Space Grotesk"))?>
   <?=mk_option($aurora['font'] ?? 'aurora', "unraid", _("Unraid default: Clear Sans"))?>
+  <?=mk_option($aurora['font'] ?? 'aurora', "custom", _("Custom: fonts you choose"))?>
   </select>
 
-> **Aurora** uses Inter for text and Space Grotesk for headings, bundled with the plugin. **Unraid
-> default** keeps Unraid's own fonts, Clear Sans for text and headings and Bitstream for code, with
-> everything else of the theme. The login page always uses the Aurora fonts.
+> _(**Aurora** uses Inter for text and Space Grotesk for headings, bundled with the plugin. **Unraid default** keeps Unraid's own fonts, Clear Sans for text and headings and Bitstream for code, with everything else of the theme. **Custom** lets you choose the fonts for text, headings and code yourself. The login page always uses the Aurora fonts.)_
+
+<?php
+require_once '/usr/local/emhttp/plugins/AuroraUnraid/include/FontsLib.php';
+$auroraUploadedFonts = array_keys(aurora_fonts());
+?>
+_(Custom fonts)_:
+: <div class="tft-fonts" id="tft-fonts"><label><span>_(Text)_</span><input type="text" name="font_text" list="tft-font-list" maxlength="60" placeholder="Inter" value="<?= htmlspecialchars($aurora['font_text'] ?? '') ?>"></label><label><span>_(Headings)_</span><input type="text" name="font_heading" list="tft-font-list" maxlength="60" placeholder="_(Same as text)_" value="<?= htmlspecialchars($aurora['font_heading'] ?? '') ?>"></label><label><span>_(Code)_</span><input type="text" name="font_mono" list="tft-font-list" maxlength="60" placeholder="_(System monospace)_" value="<?= htmlspecialchars($aurora['font_mono'] ?? '') ?>"></label><datalist id="tft-font-list"><?php foreach ($auroraUploadedFonts as $auroraFamily) echo '<option value="' . htmlspecialchars($auroraFamily) . '">'; ?></datalist><div class="tft-font-files"><span class="tft-font-label">_(Uploaded fonts)_</span><ul id="tft-font-files"><?php foreach ($auroraUploadedFonts as $auroraFamily) echo '<li><span>' . htmlspecialchars($auroraFamily) . '</span><button type="button" class="tft-font-delete" data-family="' . htmlspecialchars($auroraFamily) . '" title="' . aurora_te('Delete {0}', $auroraFamily) . '"><i class="fa fa-trash"></i></button></li>'; ?></ul><span class="tft-font-none" id="tft-font-none"<?= $auroraUploadedFonts ? ' hidden' : '' ?>>_(None yet)_</span></div><div class="tft-font-upload"><input type="file" id="tft-font-file" accept=".woff2,.woff,.ttf,.otf" aria-label="_(Font file)_"><input type="text" id="tft-font-name" maxlength="60" placeholder="_(Font name)_" aria-label="_(Font name)_"><input type="button" id="tft-font-send" value="_(Upload)_"></div><span class="tft-font-note" id="tft-font-note" role="status"></span></div>
+
+> _(For each part, type the name of a font installed on the computer or phone you open the webGUI on (such as `JetBrains Mono`), or upload a font file and use the name you give it. Uploaded fonts are kept on the flash drive and work on every device. Files can be WOFF2, WOFF, TTF or OTF, up to 2 MB each; a variable font covers every weight, a regular one is used for bold text too. Leave **Headings** empty to use the text font, and **Code** empty for the system's monospaced font. Uploading and deleting take effect at once; the three names take effect with **Apply**.)_
+
+<script>
+(function () {
+  // The texts of this script, in Unraid's language.
+  var text = <?= json_encode([
+      'uploading' => aurora_t('Uploading…'),
+      'uploaded' => aurora_t('{0} uploaded. Type its name above and press Apply.'),
+      'deleted' => aurora_t('{0} deleted.'),
+      'chooseFile' => aurora_t('Choose a font file first.'),
+      'failed' => aurora_t('That did not work.'),
+      'deleteTitle' => aurora_t('Delete {0}'),
+      'limitsTitle' => aurora_t('Good to know about custom fonts'),
+      'limits' => [
+          aurora_t('A font installed on your computer shows only on devices where it is installed too. An uploaded font shows on every device.'),
+          aurora_t('Font files can be WOFF2, WOFF, TTF or OTF, up to 2 MB each, and at most 20 fonts can be uploaded.'),
+          aurora_t('One file is used per font. If a font comes as separate files for bold and italic, its regular file is used for those too. A variable font (often "VariableFont" in the file name) covers every weight.'),
+          aurora_t('Parts of Unraid\'s own pages that name their fonts directly keep Inter, and the login page always uses the Aurora fonts.'),
+          aurora_t('The fonts take effect for everyone who opens the webGUI of this server.'),
+      ],
+      'ok' => aurora_t('OK'),
+      'upload' => aurora_t('Upload'),
+      'cancel' => aurora_t('Cancel'),
+  ], JSON_HEX_TAG | JSON_HEX_AMP | JSON_HEX_APOS | JSON_HEX_QUOT | JSON_UNESCAPED_UNICODE) ?>;
+  var url = '/plugins/AuroraUnraid/include/fonts.php';
+  var select = document.getElementById('tft-font');
+  var box = document.getElementById('tft-fonts');
+  var note = document.getElementById('tft-font-note');
+  var fileInput = document.getElementById('tft-font-file');
+  var nameInput = document.getElementById('tft-font-name');
+  var send = document.getElementById('tft-font-send');
+
+  /**
+   * The "Custom fonts" row (and its help) shows only while "Custom" is chosen.
+   */
+  function showRow() {
+    var row = box.closest('dl') || box.parentElement;
+    var hidden = select.value !== 'custom';
+    row.hidden = hidden;
+    var help = row.nextElementSibling;
+    if (help && help.tagName === 'BLOCKQUOTE') help.classList.toggle('tft-hidden', hidden);
+  }
+
+  /**
+   * Shows the uploaded fonts: the list with a delete button each, and the names offered in the
+   * three fields.
+   */
+  function showFonts(fonts) {
+    var list = document.getElementById('tft-font-files');
+    var options = document.getElementById('tft-font-list');
+    list.replaceChildren();
+    options.replaceChildren();
+    fonts.forEach(function (family) {
+      var item = document.createElement('li');
+      var label = document.createElement('span');
+      label.textContent = family;
+      var remove = document.createElement('button');
+      remove.type = 'button';
+      remove.className = 'tft-font-delete';
+      remove.dataset.family = family;
+      remove.title = text.deleteTitle.replace('{0}', family);
+      remove.innerHTML = '<i class="fa fa-trash"></i>';
+      item.append(label, remove);
+      list.append(item);
+      var option = document.createElement('option');
+      option.value = family;
+      options.append(option);
+    });
+    document.getElementById('tft-font-none').hidden = fonts.length > 0;
+  }
+
+  /**
+   * Sends one change of the uploaded fonts to fonts.php and shows the answer.
+   */
+  function post(fields, done) {
+    fields.csrf_token = window.csrf_token || '';
+    return fetch(url, { method: 'POST', credentials: 'same-origin', body: new URLSearchParams(fields) })
+      .then(function (response) { return response.json().catch(function () { return {}; }); })
+      .then(function (data) {
+        if (!Array.isArray(data.fonts)) throw new Error(data.error || text.failed);
+        showFonts(data.fonts);
+        note.textContent = done;
+      })
+      .catch(function (error) { note.textContent = error.message || text.failed; });
+  }
+
+  /**
+   * A name for a font from its file name, as a suggestion: without the extension and the usual
+   * "Regular" or "VariableFont" endings, hyphens and underscores as spaces.
+   */
+  function suggestName(fileName) {
+    return fileName.replace(/\.[^.]+$/, '').replace(/[-_ ]*(VariableFont.*|Variable|\[.*\]|Regular|Roman)$/i, '').replace(/[-_]+/g, ' ').replace(/[^A-Za-z0-9 .-]/g, '').trim();
+  }
+
+  /**
+   * Shows what custom fonts can and cannot do in Unraid's dialog. With onConfirm, the dialog has
+   * "Upload" and "Cancel" and onConfirm runs after "Upload"; without it, it only has "OK".
+   * Without Unraid's dialog (another Unraid version) the upload simply goes ahead.
+   */
+  function showLimits(onConfirm) {
+    if (typeof window.swal !== 'function') {
+      if (onConfirm) onConfirm();
+      return;
+    }
+    var escape = function (value) { var node = document.createElement('div'); node.textContent = value; return node.innerHTML; };
+    var html = '<ul class="tft-font-limits">' + text.limits.map(function (line) { return '<li>' + escape(line) + '</li>'; }).join('') + '</ul>';
+    window.swal({
+      title: text.limitsTitle,
+      text: html,
+      html: true,
+      type: 'info',
+      showCancelButton: Boolean(onConfirm),
+      confirmButtonText: onConfirm ? text.upload : text.ok,
+      cancelButtonText: text.cancel,
+    }, function (confirmed) {
+      if (confirmed && onConfirm) onConfirm();
+    });
+  }
+
+  select.addEventListener('change', function () {
+    showRow();
+    if (select.value === 'custom') showLimits();
+  });
+  fileInput.addEventListener('change', function () {
+    if (fileInput.files[0] && !nameInput.value.trim()) nameInput.value = suggestName(fileInput.files[0].name);
+  });
+  send.addEventListener('click', function () {
+    var file = fileInput.files[0];
+    if (!file) {
+      note.textContent = text.chooseFile;
+      return;
+    }
+    showLimits(function () { upload(file); });
+  });
+
+  /**
+   * Reads the chosen font file and sends it to fonts.php under the name in the name field (or
+   * one suggested from the file name).
+   */
+  function upload(file) {
+    var family = nameInput.value.trim() || suggestName(file.name);
+    var reader = new FileReader();
+    send.disabled = true;
+    note.textContent = text.uploading;
+    reader.onload = function () {
+      var data = String(reader.result).replace(/^data:[^,]*,/, '');
+      post({ action: 'upload', family: family, data: data }, text.uploaded.replace('{0}', family)).then(function () {
+        send.disabled = false;
+        if (note.textContent !== text.uploaded.replace('{0}', family)) return;
+        fileInput.value = '';
+        nameInput.value = '';
+      });
+    };
+    reader.onerror = function () {
+      send.disabled = false;
+      note.textContent = text.failed;
+    };
+    reader.readAsDataURL(file);
+  }
+
+  box.addEventListener('click', function (event) {
+    var button = event.target.closest('.tft-font-delete');
+    if (!button) return;
+    button.disabled = true;
+    post({ action: 'delete', family: button.dataset.family }, text.deleted.replace('{0}', button.dataset.family));
+  });
+  showRow();
+})();
+</script>
 
 _(Navigation layout)_:
 : <select name="layout">
@@ -741,6 +941,14 @@ _(Page enhancements)_:
   </select>
 
 > Adds elements Unraid does not have, such as the summary strip above the Docker container list.
+
+_(Disk Location tile)_:
+: <select name="disklocation">
+  <?=mk_option($aurora['disklocation'] ?? 'aurora', "aurora", _("Aurora's look"))?>
+  <?=mk_option($aurora['disklocation'] ?? 'aurora', "plugin", _("The plugin's own look"))?>
+  </select>
+
+> _(How the Disk Location plugin's tile on the Dashboard looks. Aurora's look shows each bay as a card with its drive's status dot and keeps the colours and the layout you chose in Disk Location. The plugin's own look leaves the tile exactly as Disk Location draws it. Without the Disk Location plugin this setting does nothing.)_
 
 _(Stats page)_:
 : <select name="stats">
@@ -1534,6 +1742,7 @@ theme="yes"
 layout="sidebar"
 enhance="yes"
 stats="yes"
+disklocation="aurora"
 channel="stable"
 autoupdate="yes"
 autoupdate_when="weekly"
@@ -1559,6 +1768,9 @@ show_connected_server="yes"
 sidebar_qa="bottom"
 show_copyright="yes"
 hide_pages=""
+font_text=""
+font_heading=""
+font_mono=""
 AURORA_UNRAID_EOF
 cat > /usr/local/emhttp/plugins/AuroraUnraid/fonts/inter-LICENSE.txt <<'AURORA_UNRAID_EOF'
 Copyright 2016 The Inter Project Authors (https://github.com/rsms/inter)
@@ -5537,6 +5749,208 @@ NaJLxqdZlzLK2G5KB4EoUAGQF/echhS50UTATSLpaPVm4wX1E3yOgmX86Xe0D9QxGbx8TEL06W2T
 Q+qTzmiayoQA6MsFA9E5cEcBAAXabr4MT5paumZxyKfcvLCjuSvaxLRu8WDdoMgo6y2lDjo0PmmV
 psk9FwOQ3uzBaGeTZAjEgFLKjfTUhBTFRQUA0a7yUG/s5fSTiECUnwBUYj3YyHR+0v8diVkP
 AURORA_UNRAID_EOF
+cat > /usr/local/emhttp/plugins/AuroraUnraid/include/FontsLib.php <<'AURORA_UNRAID_EOF'
+<?php
+
+/**
+ * Custom fonts (#50): the "Custom" choice of the Fonts setting.
+ *
+ * The text, heading and code fonts are each a font family name: a font installed on the device
+ * that shows the webGUI, or a font file uploaded on the settings page. Uploaded files are kept on
+ * the flash drive in AURORA_FONT_DIR, named by their SHA-1, and served by fonts.php; fonts.json
+ * there maps each family name to its file. Files are checked by their content (WOFF2, WOFF,
+ * TrueType or OpenType), whatever they are called. Family names keep letters, digits, spaces,
+ * dots, hyphens and underscores only, so they can never close the CSS they are written into.
+ */
+
+require_once __DIR__ . '/Lang.php';
+
+const AURORA_FONT_DIR = '/boot/config/plugins/AuroraUnraid/fonts';
+const AURORA_FONT_MAX_BYTES = 2097152;
+const AURORA_FONT_MAX_FILES = 20;
+const AURORA_FONT_MIME = ['woff2' => 'font/woff2', 'woff' => 'font/woff', 'ttf' => 'font/ttf', 'otf' => 'font/otf'];
+const AURORA_FONT_FORMAT = ['woff2' => 'woff2', 'woff' => 'woff', 'ttf' => 'truetype', 'otf' => 'opentype'];
+const AURORA_FONT_FALLBACK = [
+    'text' => 'system-ui, -apple-system, "Segoe UI", sans-serif',
+    'mono' => 'ui-monospace, "SFMono-Regular", Menlo, Consolas, monospace',
+];
+
+/**
+ * A font family name as it may be used: unwanted characters dropped, spaces collapsed, at most 60
+ * characters. '' when nothing usable is left.
+ */
+function aurora_font_family(string $name): string
+{
+    $name = preg_replace('/[^A-Za-z0-9 ._-]+/', '', $name);
+    $name = trim(preg_replace('/\s+/', ' ', (string) $name));
+    return substr($name, 0, 60);
+}
+
+/**
+ * The type of font bytes from their first bytes: 'woff2', 'woff', 'ttf', 'otf', or '' for
+ * anything else.
+ */
+function aurora_font_type(string $bytes): string
+{
+    $head = substr($bytes, 0, 4);
+    if ($head === 'wOF2') {
+        return 'woff2';
+    }
+    if ($head === 'wOFF') {
+        return 'woff';
+    }
+    if ($head === "\x00\x01\x00\x00" || $head === 'true') {
+        return 'ttf';
+    }
+    if ($head === 'OTTO') {
+        return 'otf';
+    }
+    return '';
+}
+
+/**
+ * The uploaded fonts in $dir: family name => file name ("<sha1>.<ext>"). Entries whose file is
+ * missing or whose name or file is not valid are left out.
+ *
+ * @return array<string, string>
+ */
+function aurora_fonts(string $dir = AURORA_FONT_DIR): array
+{
+    $stored = json_decode((string) @file_get_contents("$dir/fonts.json"), true);
+    $fonts = [];
+    foreach (is_array($stored) ? $stored : [] as $family => $file) {
+        if (!is_string($family) || !is_string($file) || aurora_font_family($family) !== $family || $family === '') {
+            continue;
+        }
+        if (preg_match('/^[0-9a-f]{40}\.(woff2|woff|ttf|otf)$/', $file) && is_file("$dir/$file")) {
+            $fonts[$family] = $file;
+        }
+    }
+    ksort($fonts, SORT_NATURAL | SORT_FLAG_CASE);
+    return $fonts;
+}
+
+/**
+ * Writes the list of uploaded fonts and deletes font files no family uses any more. Returns
+ * false when the list could not be written.
+ *
+ * @param array<string, string> $fonts family name => file name
+ */
+function aurora_fonts_save(array $fonts, string $dir = AURORA_FONT_DIR): bool
+{
+    if (@file_put_contents("$dir/fonts.json", json_encode((object) $fonts, JSON_PRETTY_PRINT | JSON_UNESCAPED_SLASHES), LOCK_EX) === false) {
+        return false;
+    }
+    $used = array_flip(array_values($fonts));
+    foreach (glob("$dir/*.{woff2,woff,ttf,otf}", GLOB_BRACE) ?: [] as $path) {
+        if (!isset($used[basename($path)])) {
+            @unlink($path);
+        }
+    }
+    return true;
+}
+
+/**
+ * Stores an uploaded font file under the family name $name (replacing an earlier file of that
+ * name) and returns [the uploaded fonts, error]; exactly one of them is empty.
+ *
+ * @return array{0: array<string, string>, 1: string}
+ */
+function aurora_font_store(string $name, string $bytes, string $dir = AURORA_FONT_DIR): array
+{
+    $family = aurora_font_family($name);
+    if ($family === '') {
+        return [[], aurora_t('Enter a name for the font.')];
+    }
+    if ($bytes === '') {
+        return [[], aurora_t('The file is empty.')];
+    }
+    if (strlen($bytes) > AURORA_FONT_MAX_BYTES) {
+        return [[], aurora_t('The font file is larger than 2 MB.')];
+    }
+    $type = aurora_font_type($bytes);
+    if ($type === '') {
+        return [[], aurora_t('This is not a WOFF2, WOFF, TTF or OTF font file.')];
+    }
+    if (!is_dir($dir) && !@mkdir($dir, 0755, true)) {
+        return [[], aurora_t('Could not create {0}.', $dir)];
+    }
+    $fonts = aurora_fonts($dir);
+    if (!isset($fonts[$family]) && count($fonts) >= AURORA_FONT_MAX_FILES) {
+        return [[], aurora_t('At most {0} fonts can be uploaded. Delete one first.', (string) AURORA_FONT_MAX_FILES)];
+    }
+    $file = sha1($bytes) . '.' . $type;
+    if (!is_file("$dir/$file") && @file_put_contents("$dir/$file", $bytes, LOCK_EX) === false) {
+        return [[], aurora_t('Could not save the font on the flash drive.')];
+    }
+    $fonts[$family] = $file;
+    if (!aurora_fonts_save($fonts, $dir)) {
+        return [[], aurora_t('Could not save the font on the flash drive.')];
+    }
+    return [aurora_fonts($dir), ''];
+}
+
+/**
+ * Deletes the uploaded font of a family and returns the uploaded fonts that are left.
+ *
+ * @return array<string, string>
+ */
+function aurora_font_delete(string $name, string $dir = AURORA_FONT_DIR): array
+{
+    $fonts = aurora_fonts($dir);
+    $family = aurora_font_family($name);
+    if ($family !== '' && isset($fonts[$family])) {
+        unset($fonts[$family]);
+        aurora_fonts_save($fonts, $dir);
+    }
+    return aurora_fonts($dir);
+}
+
+/**
+ * The stylesheet for the "Custom" fonts: an @font-face rule for each uploaded font one of the
+ * three settings names (whatever its capitals), then the theme's font variables. An empty
+ * heading font follows the text font; an empty text or code font keeps the theme's (Inter, the
+ * system's monospace font).
+ *
+ * @param array<string, string> $settings the plugin's settings (font_text, font_heading, font_mono)
+ * @param array<string, string> $fonts    the uploaded fonts, family name => file name
+ * @param string                $url      the address of fonts.php
+ */
+function aurora_fonts_css(array $settings, array $fonts, string $url): string
+{
+    $text = aurora_font_family((string) ($settings['font_text'] ?? ''));
+    $heading = aurora_font_family((string) ($settings['font_heading'] ?? ''));
+    $mono = aurora_font_family((string) ($settings['font_mono'] ?? ''));
+    $rules = [];
+    // Typed names match uploaded ones whatever their capitals.
+    $uploaded = array_change_key_case($fonts, CASE_LOWER);
+    foreach (array_unique(array_filter([$text, $heading, $mono])) as $family) {
+        if (!isset($uploaded[strtolower($family)])) {
+            continue;
+        }
+        $file = $uploaded[strtolower($family)];
+        $format = AURORA_FONT_FORMAT[pathinfo($file, PATHINFO_EXTENSION)];
+        // One file for every weight: a variable font covers them all, a fixed one is used as it is.
+        $rules[] = "@font-face { font-family: \"$family\"; font-weight: 100 900; font-style: normal; font-display: swap; src: url(\"$url?file=$file\") format(\"$format\"); }";
+    }
+    $variables = [];
+    if ($text !== '') {
+        $variables[] = "--tp-font-body: \"$text\", " . AURORA_FONT_FALLBACK['text'] . ';';
+    }
+    if ($heading !== '') {
+        $variables[] = "--tp-font-heading: \"$heading\", var(--tp-font-body);";
+    } elseif ($text !== '') {
+        $variables[] = '--tp-font-heading: var(--tp-font-body);';
+    }
+    if ($mono !== '') {
+        $variables[] = "--tp-font-mono: \"$mono\", " . AURORA_FONT_FALLBACK['mono'] . ';';
+    }
+    if ($variables) {
+        $rules[] = ':root:root:root { ' . implode(' ', $variables) . ' }';
+    }
+    return implode("\n", $rules);
+}
+AURORA_UNRAID_EOF
 cat > /usr/local/emhttp/plugins/AuroraUnraid/include/GroupIconsLib.php <<'AURORA_UNRAID_EOF'
 <?php
 
@@ -5718,6 +6132,90 @@ function aurora_group_icons_prune(array $groupFiles, string $dir = AURORA_GROUP_
             @unlink($path);
         }
     }
+}
+AURORA_UNRAID_EOF
+cat > /usr/local/emhttp/plugins/AuroraUnraid/include/GroupsLib.php <<'AURORA_UNRAID_EOF'
+<?php
+// Cleaning of the stored application groups (docker-groups.php), kept apart from the endpoint so
+// plugin/test/groups_lib.php can check it without a request.
+//
+// A group is {"name", "containers": [...], "icon"?, "parent"?}. "parent" names the group it sits
+// in (#47); groups can be nested three levels deep (GROUP_LEVELS in enhance.js).
+
+require_once __DIR__ . '/GroupIconsLib.php';
+
+const AURORA_GROUP_LEVELS = 3;
+
+/**
+ * Keeps only well-formed groups; a container can be in one group, the first that names it. An
+ * icon is kept only in one of the forms GroupIconsLib.php accepts. A parent is kept when it names
+ * another kept group (in that group's spelling), makes no loop and stays within
+ * AURORA_GROUP_LEVELS; otherwise the group goes to the top level, so it never disappears.
+ */
+function tft_clean_groups($groups): array
+{
+    $clean = [];
+    $seenGroups = [];
+    $seenContainers = [];
+    foreach (is_array($groups) ? array_slice($groups, 0, 100) : [] as $group) {
+        $name = is_array($group) && is_string($group['name'] ?? null) ? trim(mb_substr($group['name'], 0, 60)) : '';
+        if ($name === '' || isset($seenGroups[mb_strtolower($name)])) {
+            continue;
+        }
+        $seenGroups[mb_strtolower($name)] = $name;
+        $containers = [];
+        foreach (is_array($group['containers'] ?? null) ? array_slice($group['containers'], 0, 500) : [] as $container) {
+            if (!is_string($container) || $container === '' || strlen($container) > 128 || isset($seenContainers[$container])) {
+                continue;
+            }
+            $seenContainers[$container] = true;
+            $containers[] = $container;
+        }
+        $entry = ['name' => $name, 'containers' => $containers];
+        if (aurora_group_icon_valid($group['icon'] ?? null)) {
+            $entry['icon'] = $group['icon'];
+        }
+        if (is_string($group['parent'] ?? null)) {
+            $entry['parent'] = trim(mb_substr($group['parent'], 0, 60));
+        }
+        $clean[] = $entry;
+    }
+
+    // Parents: resolved to the group's own spelling once every name is known.
+    foreach ($clean as $index => $entry) {
+        if (!isset($entry['parent'])) {
+            continue;
+        }
+        $parent = $seenGroups[mb_strtolower($entry['parent'])] ?? null;
+        if ($parent === null || $parent === $entry['name']) {
+            unset($clean[$index]['parent']);
+        } else {
+            $clean[$index]['parent'] = $parent;
+        }
+    }
+    foreach (array_keys($clean) as $index) {
+        if (!aurora_group_chain_fits($clean, $clean[$index]['name'])) {
+            unset($clean[$index]['parent']);
+        }
+    }
+    return $clean;
+}
+
+/**
+ * Whether the chain of parents above the group named $name ends at a top-level group without a
+ * loop and within AURORA_GROUP_LEVELS levels.
+ */
+function aurora_group_chain_fits(array $groups, string $name): bool
+{
+    $parents = array_column($groups, 'parent', 'name');
+    $levels = 1;
+    for ($step = $parents[$name] ?? null; $step !== null; $step = $parents[$step] ?? null) {
+        $levels++;
+        if ($step === $name || $levels > AURORA_GROUP_LEVELS) {
+            return false;
+        }
+    }
+    return true;
 }
 AURORA_UNRAID_EOF
 cat > /usr/local/emhttp/plugins/AuroraUnraid/include/Lang.php <<'AURORA_UNRAID_EOF'
@@ -6400,47 +6898,16 @@ AURORA_UNRAID_EOF
 cat > /usr/local/emhttp/plugins/AuroraUnraid/include/docker-groups.php <<'AURORA_UNRAID_EOF'
 <?php
 // Application groups for the Docker tab, the VMs tab ("?type=vm") and the Dashboard.
-//   GET                      returns {"groups": [{"name": "...", "containers": ["...", ...], "icon": "..."}, ...]}
+//   GET                      returns {"groups": [{"name": "...", "containers": ["...", ...], "icon": "...", "parent": "..."}, ...]}
 //   POST groups=<that JSON>  replaces the stored groups
-// "containers" holds the members' names for both kinds; "icon" is optional (GroupIconsLib.php).
+// "containers" holds the members' names for both kinds; "icon" is optional (GroupIconsLib.php);
+// "parent", also optional, names the group this one sits in (#47, cleaned in GroupsLib.php).
 // Unraid checks its csrf_token on every POST before this file runs, so writes can only come
 // from a logged-in webGUI page. The groups live on the flash drive and survive reboots.
 
-require_once __DIR__ . '/GroupIconsLib.php';
+require_once __DIR__ . '/GroupsLib.php';
 
 define('TFT_GROUPS_FILE', '/boot/config/plugins/AuroraUnraid/' . (($_GET['type'] ?? '') === 'vm' ? 'vm-groups.json' : 'docker-groups.json'));
-
-/**
- * Keeps only well-formed groups; a container can be in one group, the first that names it. An
- * icon is kept only in one of the forms GroupIconsLib.php accepts.
- */
-function tft_clean_groups($groups): array
-{
-    $clean = [];
-    $seenGroups = [];
-    $seenContainers = [];
-    foreach (is_array($groups) ? array_slice($groups, 0, 100) : [] as $group) {
-        $name = is_array($group) && is_string($group['name'] ?? null) ? trim(mb_substr($group['name'], 0, 60)) : '';
-        if ($name === '' || isset($seenGroups[mb_strtolower($name)])) {
-            continue;
-        }
-        $seenGroups[mb_strtolower($name)] = true;
-        $containers = [];
-        foreach (is_array($group['containers'] ?? null) ? array_slice($group['containers'], 0, 500) : [] as $container) {
-            if (!is_string($container) || $container === '' || strlen($container) > 128 || isset($seenContainers[$container])) {
-                continue;
-            }
-            $seenContainers[$container] = true;
-            $containers[] = $container;
-        }
-        $entry = ['name' => $name, 'containers' => $containers];
-        if (aurora_group_icon_valid($group['icon'] ?? null)) {
-            $entry['icon'] = $group['icon'];
-        }
-        $clean[] = $entry;
-    }
-    return $clean;
-}
 
 header('Content-Type: application/json');
 header('Cache-Control: no-store');
@@ -6631,6 +7098,73 @@ if (($_SERVER['REQUEST_METHOD'] ?? 'GET') === 'POST') {
 
 $stored = json_decode((string) @file_get_contents(TFT_FAVOURITES_FILE), true);
 echo json_encode(['favourites' => tft_clean_favourites($stored['favourites'] ?? [])]);
+AURORA_UNRAID_EOF
+cat > /usr/local/emhttp/plugins/AuroraUnraid/include/fonts.php <<'AURORA_UNRAID_EOF'
+<?php
+// Custom fonts uploaded on the settings page (#50); see FontsLib.php.
+//   GET  ?file=<sha1>.<ext>                     the stored font file
+//   GET  (no file)                              {"fonts": ["family", ...]}
+//   POST action=upload, family=<name>, data=<base64>   stores a font file under that name
+//   POST action=delete, family=<name>           deletes it
+// The POSTs answer {"fonts": [...]} or {"error": "..."}. Which font is used for what is saved
+// with the other settings. Unraid checks its csrf_token on every POST before this file runs.
+// The POSTs are URL-encoded forms: a multipart body never reaches this file, because Unraid's
+// login check in front of it waits for that body for ever (see group-icons.php).
+
+require_once __DIR__ . '/FontsLib.php';
+
+/**
+ * Sends a JSON answer with the given HTTP status and ends the request.
+ */
+function aurora_font_answer(array $answer, int $status = 200): void
+{
+    http_response_code($status);
+    header('Content-Type: application/json');
+    header('Cache-Control: no-store');
+    echo json_encode($answer);
+    exit;
+}
+
+if (($_SERVER['REQUEST_METHOD'] ?? 'GET') !== 'POST') {
+    $name = (string) ($_GET['file'] ?? '');
+    if ($name === '') {
+        aurora_font_answer(['fonts' => array_keys(aurora_fonts())]);
+    }
+    if (!preg_match('/^[0-9a-f]{40}\.(woff2|woff|ttf|otf)$/', $name, $match) || !is_file(AURORA_FONT_DIR . '/' . $name)) {
+        http_response_code(404);
+        exit;
+    }
+    // Named by content, so it never changes; served as a font only, never run as a page.
+    header('Content-Type: ' . AURORA_FONT_MIME[$match[1]]);
+    header('X-Content-Type-Options: nosniff');
+    header("Content-Security-Policy: default-src 'none'; sandbox");
+    header('Cache-Control: private, max-age=31536000, immutable');
+    readfile(AURORA_FONT_DIR . '/' . $name);
+    exit;
+}
+
+$action = (string) ($_POST['action'] ?? '');
+$family = (string) ($_POST['family'] ?? '');
+if ($action === 'upload') {
+    $data = (string) ($_POST['data'] ?? '');
+    // Base64 makes 4 characters of 3 bytes.
+    if (strlen($data) > intdiv(AURORA_FONT_MAX_BYTES + 2, 3) * 4) {
+        aurora_font_answer(['error' => aurora_t('The font file is larger than 2 MB.')], 400);
+    }
+    $bytes = base64_decode($data, true);
+    if (!is_string($bytes) || $bytes === '') {
+        aurora_font_answer(['error' => aurora_t('No font file was received.')], 400);
+    }
+    [$fonts, $error] = aurora_font_store($family, $bytes);
+    if ($error !== '') {
+        aurora_font_answer(['error' => $error], 400);
+    }
+    aurora_font_answer(['fonts' => array_keys($fonts)]);
+}
+if ($action === 'delete') {
+    aurora_font_answer(['fonts' => array_keys(aurora_font_delete($family))]);
+}
+aurora_font_answer(['error' => aurora_t('Unknown action.')], 400);
 AURORA_UNRAID_EOF
 cat > /usr/local/emhttp/plugins/AuroraUnraid/include/group-icons.php <<'AURORA_UNRAID_EOF'
 <?php
@@ -7166,6 +7700,486 @@ echo json_encode([
     'page' => $record['page'] ?? AURORA_RELEASES_PAGE,
 ]);
 AURORA_UNRAID_EOF
+cat > /usr/local/emhttp/plugins/AuroraUnraid/lang/es_ES.json <<'AURORA_UNRAID_EOF'
+{
+  "\"Dev builds\" also installs the test versions published between releases, so you get fixes and new features earlier, together with their rough edges. While a dev build is installed, a \"Dev\" badge in the top bar says so. To go back, choose \"Stable releases\", apply, and use \"Install stable\" below (or wait for the next stable release, which replaces the dev build).": "«Versiones de desarrollo» también instala las versiones de prueba publicadas entre versiones estables, con sus novedades y posibles fallos. Mientras tengas una instalada, verás «Dev» en la barra superior. Para volver, elige «Versiones estables», aplica el cambio y pulsa «Instalar versión estable» o espera a que se publique la próxima.",
+  "\"{0}\" ({1})": "«{0}» ({1})",
+  "\"{0}\" ({1}, {2} × {3} pixels)": "«{0}» ({1}, {2} × {3} píxeles)",
+  "\"{0}\" could not be read as an image; the file may be damaged.": "No se ha podido leer «{0}» como imagen. Puede que el archivo esté dañado.",
+  "\"{0}\" is empty.": "«{0}» está vacío.",
+  "\"{0}\" is not a PNG, JPEG, GIF or WebP image.": "«{0}» debe ser una imagen PNG, JPEG, GIF o WebP.",
+  "\"{0}\" is {1} × {2} pixels; an icon can be at most 2048 × 2048.": "«{0}» mide {1} × {2} píxeles. El tamaño máximo de un icono es de 2048 × 2048.",
+  "\"{0}\" is {1}; an icon can be at most 1 MB.": "«{0}» ocupa {1}. El tamaño máximo de un icono es de 1 MB.",
+  "**Aurora** uses Inter for text and Space Grotesk for headings, bundled with the plugin. **Unraid default** keeps Unraid's own fonts, Clear Sans for text and headings and Bitstream for code, with everything else of the theme. The login page always uses the Aurora fonts.": "**Aurora** usa Inter para el texto y Space Grotesk para los títulos, incluidas en el complemento. **Predeterminadas de Unraid** conserva Clear Sans para el texto y los títulos, y Bitstream para el código. La página de inicio de sesión usa siempre las fuentes de Aurora.",
+  "+ Group": "+ Grupo",
+  "A group with that name already exists.": "Ya existe un grupo con ese nombre.",
+  "A port is required here.": "Indica un puerto.",
+  "A range starts with the lower port.": "Un intervalo empieza por el puerto más bajo.",
+  "Accent colour": "Color de acento",
+  "Access": "Acceso",
+  "Accounts": "Cuentas",
+  "Accounts that can reach shares and the web interface.": "Cuentas con acceso a los recursos compartidos y a la interfaz web.",
+  "Action": "Acción",
+  "Add system details: plugin {0}, Unraid {1}, theme {2}, layout {3}, browser": "Añadir datos del sistema: complemento {0}, Unraid {1}, tema {2}, diseño {3}, navegador",
+  "Add user": "Añadir usuario",
+  "Add {0} to favourites": "Añadir {0} a favoritos",
+  "Address": "Dirección",
+  "Adds a Stats tab with processor, memory, network and disk charts, and records one measurement per minute for it. It replaces the Dynamix System Statistics plugin; remove that plugin first, because both use the name \"Stats\" for their tab.": "Añade una pestaña de estadísticas con gráficos de CPU, memoria, red y discos. Registra una muestra por minuto. Sustituye a Dynamix System Statistics. Desinstala primero ese complemento, porque ambos usan el mismo nombre de pestaña.",
+  "Adds elements Unraid does not have, such as the summary strip above the Docker container list.": "Añade elementos como el resumen que aparece sobre la lista de contenedores de Docker.",
+  "Administrator": "Administrador",
+  "Administrators": "Administradores",
+  "Advanced": "Avanzado",
+  "All": "Todo",
+  "All columns": "Todas las columnas",
+  "All running containers in this section will be stopped: {0}.": "Se detendrán todos los contenedores en marcha de esta sección: {0}.",
+  "All running VMs in this section will be stopped: {0}.": "Se detendrán todas las máquinas virtuales en marcha de esta sección: {0}.",
+  "Also used for \"{0}\" in this container ({1}).": "También se usa para «{0}» en este contenedor ({1}).",
+  "Also used in this container's settings": "También se usa en los ajustes de este contenedor",
+  "another port": "otro puerto",
+  "Applications": "Aplicaciones",
+  "Applies the theme palette, fonts, buttons, tables and dialogs. It follows the Dynamix colour theme chosen in Display Settings: **Black** gives the dark palette, **White** the light one. Other Dynamix themes are left as they are.": "Aplica los colores, fuentes, botones, tablas y diálogos de Aurora. Sigue el tema de Dynamix seleccionado en Ajustes de pantalla: **Negro** para el modo oscuro y **Blanco** para el claro. Los demás temas de Dynamix se mantienen.",
+  "Apply": "Aplicar",
+  "Apps using the GPU": "Aplicaciones que usan la GPU",
+  "Array": "Array",
+  "Array devices, pools and boot media.": "Discos del array, pools y dispositivo de arranque.",
+  "Array {0} used. Open Main": "Array al {0} de uso. Abrir Principal",
+  "Array {0}. Open Main": "Array {0}. Abrir Principal",
+  "Aurora doesn't support every feature of the FolderView3 plugin yet. Some of its options and layouts may look a little different here, or not appear at all.": "Aurora todavía tiene compatibilidad parcial con FolderView3. Algunas opciones pueden verse de otra forma o no aparecer.",
+  "AuroraUnraid": "AuroraUnraid",
+  "AuroraUnraid by {0}": "Tema Aurora de {0}",
+  "AuroraUnraid changed": "Se ha cambiado el tema Aurora",
+  "AuroraUnraid dev build {0}: a test version, installed because the update channel is set to dev builds. Click to change it.": "Compilación de desarrollo de Aurora {0}, instalada desde el canal de desarrollo. Pulsa para cambiarlo.",
+  "AuroraUnraid on GitHub": "Tema Aurora en GitHub",
+  "AuroraUnraid update failed": "No se ha podido actualizar Aurora",
+  "AuroraUnraid updated": "Aurora actualizado",
+  "Aurora then follows {0}. Keep the one you want to use and remove the other under Plugins.": "En ese caso, Aurora sigue la configuración de {0}. Conserva el complemento que quieras usar y desinstala el otro desde Complementos.",
+  "Aurora works with FolderView3 and FolderView Plus, but their support is still in beta: some pages and settings can still show compatibility issues.": "La compatibilidad de Aurora con FolderView3 y FolderView Plus está en fase beta. Todavía puede haber problemas en algunas páginas y ajustes.",
+  "Aurora's list: columns, groups, filters and search": "Lista de Aurora: columnas, grupos, filtros y búsqueda",
+  "Aurora's look": "Estilo de Aurora",
+  "Aurora: Inter and Space Grotesk": "Aurora: Inter y Space Grotesk",
+  "automatic update": "actualización automática",
+  "Automatic updates": "Actualizaciones automáticas",
+  "Automatic updates are off.": "Las actualizaciones automáticas están desactivadas.",
+  "Automatic updates are turned off.": "Las actualizaciones automáticas están desactivadas.",
+  "Automatic updates on, {0}.": "Actualizaciones automáticas activadas, {0}.",
+  "Autostart off": "Inicio automático desactivado",
+  "Autostart on": "Inicio automático activado",
+  "Average CPU": "Uso medio de CPU",
+  "Average memory": "Uso medio de memoria",
+  "back from {0}": "de vuelta desde {0}",
+  "Basic": "Básico",
+  "Beta": "Beta",
+  "Browse container templates and install them in one step.": "Explora las plantillas de contenedores e instálalas en un paso.",
+  "Bug": "Fallo",
+  "Can log in to the console and this web interface": "Puede iniciar sesión en la consola y en esta interfaz web",
+  "Can reach the shares they are given access to": "Puede acceder a los recursos compartidos que tiene asignados",
+  "Cancel": "Cancelar",
+  "Change the group icon": "Cambiar el icono del grupo",
+  "Check and install": "Comprobar e instalar",
+  "Check failed": "Error en la comprobación",
+  "Check for updates": "Buscar actualizaciones",
+  "Checking \"{0}\"…": "Comprobando «{0}»…",
+  "checking...": "comprobando…",
+  "Checking…": "Comprobando…",
+  "Close": "Cerrar",
+  "Colour code such as #4f8bff; empty for the theme's blue": "Código de color, por ejemplo #4f8bff. Déjalo vacío para usar el azul de Aurora.",
+  "Colours and fonts": "Colores y fuentes",
+  "Community applications": "Aplicaciones de la comunidad",
+  "Compact view": "Vista compacta",
+  "Configuration": "Configuración",
+  "Connected server": "Servidor conectado",
+  "Console": "Consola",
+  "Console and web interface login": "Inicio de sesión en la consola y la interfaz web",
+  "Container": "Contenedor",
+  "Container icons": "Iconos de contenedores",
+  "Containers": "Contenedores",
+  "Could not create {0}.": "No se ha podido crear {0}.",
+  "Could not save the image on the flash drive.": "No se ha podido guardar la imagen en el pendrive de arranque.",
+  "CPU load": "Carga de CPU",
+  "Create a group of VMs": "Crear un grupo de máquinas virtuales",
+  "Create an application group": "Crear un grupo de aplicaciones",
+  "Create group": "Crear grupo",
+  "Create snapshot": "Crear snapshot",
+  "Default": "Predeterminado",
+  "Default icon": "Icono predeterminado",
+  "Delete \"{0}\"?": "¿Eliminar «{0}»?",
+  "Delete group": "Eliminar grupo",
+  "Delete group (its containers stay)": "Eliminar grupo y conservar sus contenedores",
+  "Delete group (its VMs stay)": "Eliminar grupo y conservar sus máquinas virtuales",
+  "Design": "Diseño",
+  "Detail level": "Nivel de detalle",
+  "Details": "Detalles",
+  "Dev build": "Versión de desarrollo",
+  "Dev build {0} is available on GitHub (installed: {1}).": "La versión de desarrollo {0} está disponible en GitHub. Versión instalada: {1}.",
+  "Dev builds (testing)": "Versiones de desarrollo (pruebas)",
+  "Diagnostics, system information and maintenance utilities.": "Diagnósticos, información del sistema y herramientas de mantenimiento.",
+  "Disabled": "Desactivado",
+  "Disk I/O": "E/S de disco",
+  "Disk Location tile": "Tarjeta de Disk Location",
+  "Disk utilisation": "Uso de disco",
+  "Disks": "Discos",
+  "Dismiss": "Descartar",
+  "Docker has not answered yet. The service may still be starting, or a container is busy.": "Docker todavía no ha respondido. Puede que el servicio esté arrancando o que haya un contenedor ocupado.",
+  "Docker summary": "Resumen de Docker",
+  "Donate": "Donar",
+  "Done": "Hecho",
+  "Download": "Descargar",
+  "Downloading is not available on this server.": "La descarga no está disponible en este servidor.",
+  "Drag to move the group": "Arrastra para mover el grupo",
+  "Edit": "Editar",
+  "Edit {0}": "Editar {0}",
+  "Emergency switch": "Interruptor de emergencia",
+  "Enabled": "Activado",
+  "Enter a web address that starts with http:// or https://.": "Escribe una dirección web que empiece por http:// o https://.",
+  "Every day": "Todos los días",
+  "every day at {0}": "todos los días a las {0}",
+  "Every hour": "Cada hora",
+  "every hour": "cada hora",
+  "Every week": "Cada semana",
+  "every {0} at {1}": "cada {0} a las {1}",
+  "Extensions": "Extensiones",
+  "Failures only": "Solo fallos",
+  "Favourite not saved": "No se ha guardado el favorito",
+  "Favourites": "Favoritos",
+  "Feature idea": "Propuesta de mejora",
+  "Feedback and issues": "Comentarios e incidencias",
+  "Fetch": "Obtener",
+  "Filter by container, network, address or port…": "Filtrar por contenedor, red, dirección o puerto…",
+  "Filter containers": "Filtrar contenedores",
+  "Filter docker allocations": "Filtrar asignaciones de Docker",
+  "Fonts": "Fuentes",
+  "For example: Docker groups do not save": "Por ejemplo: los grupos de Docker no se guardan",
+  "found": "encontrados",
+  "Friday": "Viernes",
+  "from {0}": "desde {0}",
+  "GitHub could not be reached: {0}": "No se ha podido conectar con GitHub: {0}",
+  "Give the group a name. Containers are added to it from their folder button, or by dragging them into it while the list is unlocked.": "Ponle un nombre al grupo. Añade contenedores desde su botón de carpeta o arrástralos al grupo con la lista desbloqueada.",
+  "Give the group a name. VMs are added to it from their folder button, or by dragging them into it while the list is unlocked.": "Ponle un nombre al grupo. Añade máquinas virtuales desde su botón de carpeta o arrástralas al grupo con la lista desbloqueada.",
+  "Got it": "Entendido",
+  "Group": "Grupo",
+  "Group change not saved": "No se ha guardado el cambio del grupo",
+  "Group for {0}": "Grupo para {0}",
+  "Group name": "Nombre del grupo",
+  "Health, storage and services at a glance.": "Estado del sistema, almacenamiento y servicios de un vistazo.",
+  "Help": "Ayuda",
+  "Hide details of {0}": "Ocultar detalles de {0}",
+  "Hide sidebar": "Ocultar barra lateral",
+  "History": "Historial",
+  "Host network: uses the ports it opens": "Red del host: usa los puertos que abre",
+  "How the Disk Location plugin's tile on the Dashboard looks. Aurora's look shows each bay as a card with its drive's status dot and keeps the colours and the layout you chose in Disk Location. The plugin's own look leaves the tile exactly as Disk Location draws it. Without the Disk Location plugin this setting does nothing.": "Elige el aspecto de la tarjeta de Disk Location en el Dashboard. El estilo de Aurora muestra cada bahía en una tarjeta con un indicador de estado y conserva los colores y el diseño que elegiste en Disk Location. El estilo del complemento conserva su aspecto original. Este ajuste solo se aplica si tienes instalado Disk Location.",
+  "I am working on full support. If something looks wrong, please report it on GitHub (Settings > User Utilities > AuroraUnraid has a form for it).": "La compatibilidad sigue en desarrollo. Si algo falla, puedes avisar en GitHub desde el formulario de Ajustes > Utilidades de usuario > Tema Aurora.",
+  "Icon for \"{0}\"": "Icono de «{0}»",
+  "idle": "en reposo",
+  "If the theme ever makes a page unusable, open any page with `?aurora=off` added to the address, for example `/Dashboard?aurora=off`. The plugin then loads nothing in that browser until you open a page with `?aurora=on`.": "Si alguna página deja de funcionar, añade `?aurora=off` a su dirección, por ejemplo `/Dashboard?aurora=off`. Aurora se desactiva en ese navegador hasta que abras una página con `?aurora=on`.",
+  "image": "imagen",
+  "images": "imágenes",
+  "in total": "en total",
+  "in use": "en uso",
+  "Install new versions automatically": "Instalar automáticamente las nuevas versiones",
+  "Install stable {0}": "Instalar versión estable {0}",
+  "installed by hand": "instalado manualmente",
+  "installed now": "recién instalado",
+  "Installed plugins and the updates available for them.": "Complementos instalados y actualizaciones disponibles.",
+  "Installed version {0} is newer than the newest release ({1}).": "La versión instalada {0} es más reciente que la última versión publicada ({1}).",
+  "Installed version {0} is the newest build.": "La compilación instalada {0} es la más reciente.",
+  "Installed version {0} is the newest release.": "La versión instalada {0} es la última publicada.",
+  "Installing {0} failed: {1}": "No se ha podido instalar {0}: {1}.",
+  "Into \"{0}\"": "Dentro de «{0}»",
+  "Kind of report": "Tipo de informe",
+  "Last 24 hours": "Últimas 24 horas",
+  "Last 31 days": "Últimos 31 días",
+  "Last 7 days": "Últimos 7 días",
+  "Last check": "Última comprobación",
+  "Last check {0}: {1}": "Última comprobación {0}: {1}",
+  "Last hour": "Última hora",
+  "Links": "Enlaces",
+  "List view": "Vista de lista",
+  "Live": "En directo",
+  "load": "carga",
+  "Loading apps…": "Cargando aplicaciones…",
+  "Loading containers…": "Cargando contenedores…",
+  "Logs": "Registros",
+  "Maintenance": "Mantenimiento",
+  "Manage": "Gestionar",
+  "Manage containers, review resource use, and keep services healthy.": "Gestiona los contenedores, consulta el uso de recursos y revisa el estado de los servicios.",
+  "Measured every few seconds while this page is open.": "Se mide cada pocos segundos mientras la página está abierta.",
+  "Measuring…": "Midiendo…",
+  "Memory": "Memoria",
+  "Monday": "Lunes",
+  "Monitoring": "Monitorización",
+  "More actions for snapshot {0}": "Más acciones para el snapshot {0}",
+  "More actions for {0}": "Más acciones para {0}",
+  "More info": "Más información",
+  "Move group down": "Bajar grupo",
+  "Move group up": "Subir grupo",
+  "Move to the top level": "Mover al nivel superior",
+  "Mover": "Mover",
+  "Moves the main menu into a sidebar on screens at least 1024 pixels wide. Needs a top-navigation Dynamix theme (Black or White).": "Mueve el menú principal a una barra lateral en pantallas de al menos 1024 píxeles de ancho. Requiere el tema Negro o Blanco de Dynamix.",
+  "Navigation layout": "Diseño de la navegación",
+  "Network": "Red",
+  "New group": "Nuevo grupo",
+  "New group inside \"{0}\"": "Nuevo grupo dentro de «{0}»",
+  "New group inside \"{0}\"…": "Nuevo grupo dentro de «{0}»…",
+  "New group…": "Nuevo grupo…",
+  "No container matches this filter.": "Ningún contenedor coincide con el filtro.",
+  "No container uses these images. They will be deleted from Docker: {0}.": "Ningún contenedor usa estas imágenes. Se eliminarán de Docker: {0}.",
+  "No container uses this image. It will be deleted from Docker: {0}.": "Ningún contenedor usa esta imagen. Se eliminará de Docker: {0}.",
+  "No data stored for this range yet.": "Aún no hay datos para este intervalo.",
+  "No description": "Sin descripción",
+  "No help on this page": "Esta página no tiene ayuda",
+  "No image was received.": "No se ha recibido ninguna imagen.",
+  "No published ports": "Sin puertos publicados",
+  "No snapshots yet.": "Aún no hay snapshots.",
+  "None": "Ninguno",
+  "Not implemented yet": "Aún no está implementado",
+  "not present": "no disponible",
+  "not running": "detenido",
+  "Not supported": "No compatible",
+  "Nothing matches this search.": "No hay resultados para esta búsqueda.",
+  "of {0}": "de {0}",
+  "offline": "desconectado",
+  "OK": "Aceptar",
+  "One point is stored per minute. History is kept in memory for 31 days and starts again after a reboot.": "Se guarda una muestra por minuto. El historial se conserva en memoria durante 31 días y empieza de nuevo al reiniciar.",
+  "Only the group is removed. Its containers are kept and become ungrouped, and the groups inside it move up one level.": "Se elimina el grupo. Sus contenedores se conservan y quedan sin agrupar. Los grupos que contiene suben un nivel.",
+  "Only the group is removed. Its containers are kept and become ungrouped.": "Se elimina el grupo. Sus contenedores se conservan y quedan sin agrupar.",
+  "Only the group is removed. Its VMs are kept and become ungrouped, and the groups inside it move up one level.": "Se elimina el grupo. Sus máquinas virtuales se conservan y quedan sin agrupar. Los grupos que contiene suben un nivel.",
+  "Only the group is removed. Its VMs are kept and become ungrouped.": "Se elimina el grupo. Sus máquinas virtuales se conservan y quedan sin agrupar.",
+  "Open issue on GitHub": "Abrir incidencia en GitHub",
+  "Open Plugins": "Abrir Complementos",
+  "Open the web interface of {0}": "Abrir la interfaz web de {0}",
+  "Open WebUI": "Abrir interfaz web",
+  "Open {0}": "Abrir {0}",
+  "Opening {0}…": "Abriendo {0}…",
+  "Operation in progress": "Operación en curso",
+  "Orphans": "Imágenes huérfanas",
+  "overall": "total",
+  "Overview": "Vista general",
+  "Page enhancements": "Mejoras de las páginas",
+  "Parity check": "Comprobación de paridad",
+  "Pause": "Pausar",
+  "Paused": "En pausa",
+  "pausing": "pausando",
+  "Peak CPU": "Pico de CPU",
+  "Peak download": "Pico de descarga",
+  "Pick the accent colour": "Elige el color de acento",
+  "Please check Settings > Display Settings and your notification and parity settings.": "Revisa Ajustes > Ajustes de pantalla y la configuración de notificaciones y paridad.",
+  "PNG, JPEG, GIF or WebP, up to 1 MB and 2048 × 2048 pixels. It is saved on the flash drive.": "PNG, JPEG, GIF o WebP de hasta 1 MB y 2048 × 2048 píxeles. La imagen se guarda en el pendrive de arranque.",
+  "Port {0} is already used by the container \"{1}\".": "El contenedor «{1}» ya usa el puerto {0}.",
+  "Port {0} is free.": "El puerto {0} está libre.",
+  "Port {0} is in use on the server by {1}.": "{1} usa el puerto {0} en el servidor.",
+  "Port {0} is in use on the server.": "El puerto {0} está en uso en el servidor.",
+  "Ports": "Puertos",
+  "Ports go from 1 to 65535.": "Los puertos van del 1 al 65535.",
+  "Ports {0} to {1} are free.": "Los puertos del {0} al {1} están libres.",
+  "Power": "Energía",
+  "Processor, memory, network and disk activity over time.": "Evolución del uso de CPU, memoria, red y discos.",
+  "Progress": "Progreso",
+  "Project page": "Página del proyecto",
+  "Put this group inside another, or add a group inside it": "Mover este grupo dentro de otro o añadirle un subgrupo",
+  "Put your own rules in these files on the flash drive. They are loaded after the theme and survive plugin updates. `custom.css` and `custom.js` apply to every page of the webGUI, `custom-login.css` to the login page only (its colours are variables such as `--tp-primary`, `--tp-bg` and `--tp-card`):": "Guarda tus reglas en estos archivos del pendrive de arranque. Se cargan después del tema y se conservan al actualizar el complemento. `custom.css` y `custom.js` se aplican a toda la interfaz web. `custom-login.css` se aplica a la página de inicio de sesión, que usa variables de color como `--tp-primary`, `--tp-bg` y `--tp-card`:",
+  "Quick actions": "Acciones rápidas",
+  "Read": "Lectura",
+  "Read me first": "Léeme primero",
+  "Release notes on GitHub": "Notas de la versión en GitHub",
+  "Remove": "Eliminar",
+  "Remove all": "Eliminar todo",
+  "Remove all orphan images in this section": "Eliminar todas las imágenes huérfanas de esta sección",
+  "Remove from group": "Quitar del grupo",
+  "Remove snapshot {0}": "Eliminar snapshot {0}",
+  "Remove {0} from favourites": "Quitar {0} de favoritos",
+  "Remove {0} orphan image?": "¿Eliminar {0} imagen huérfana?",
+  "Remove {0} orphan images?": "¿Eliminar {0} imágenes huérfanas?",
+  "Rename": "Cambiar nombre",
+  "Rename group": "Cambiar nombre del grupo",
+  "Report a bug, something that is not implemented yet, or an idea. This opens a new issue on GitHub with your text filled in; you review and submit it there. Nothing is sent from this server.": "Informa de un fallo, una función pendiente o una idea. Se abrirá una incidencia nueva en GitHub con tu texto para que lo revises y lo envíes allí. El servidor no envía ningún informe.",
+  "Restart": "Reiniciar",
+  "Restart {0}": "Reiniciar {0}",
+  "restarting": "reiniciando",
+  "Resume": "Reanudar",
+  "Resume {0}": "Reanudar {0}",
+  "resuming": "reanudando",
+  "Revert {0} to snapshot {1}": "Restaurar {0} al snapshot {1}",
+  "Running": "En marcha",
+  "Running both folder plugins at the same time is not supported. FolderView Plus says so itself: while {0} is installed it pauses its own folders (\"safe mode\") and asks to remove the other plugin.": "FolderView Plus y {0} son incompatibles. Al detectar ese complemento, FolderView Plus pausa sus carpetas en «modo seguro» y te pedirá que quites el otro complemento.",
+  "Saturday": "Sábado",
+  "Saving {0} on the server…": "Guardando {0} en el servidor…",
+  "Search containers": "Buscar contenedores",
+  "Search settings": "Buscar ajustes",
+  "Search settings…": "Buscar ajustes…",
+  "Search tools": "Buscar herramientas",
+  "Search tools…": "Buscar herramientas…",
+  "Search users": "Buscar usuarios",
+  "Search users…": "Buscar usuarios…",
+  "See existing issues": "Ver incidencias abiertas",
+  "Server summary": "Resumen del servidor",
+  "Share access": "Acceso a recursos compartidos",
+  "share access": "acceso a recursos compartidos",
+  "Share users": "Usuarios de recursos compartidos",
+  "Show disks, interfaces and snapshots of {0}": "Mostrar discos, interfaces y snapshots de {0}",
+  "Show every column of Unraid's table": "Mostrar todas las columnas de la tabla de Unraid",
+  "Show sidebar": "Mostrar barra lateral",
+  "Show the compact container list": "Mostrar la lista compacta de contenedores",
+  "Sidebar on the left": "Barra lateral izquierda",
+  "Snapshots": "Snapshots",
+  "Sort by this column": "Ordenar por esta columna",
+  "SPOTLIGHT": "DESTACADO",
+  "Spun down": "Disco parado",
+  "Stable release available": "Versión estable disponible",
+  "Stable releases": "Versiones estables",
+  "Standby": "En espera",
+  "Star a card to pin it here. Starred cards leave their own section until the star is removed.": "Marca una tarjeta con la estrella para fijarla aquí. Saldrá de su sección original hasta que la quites de favoritos.",
+  "Start": "Iniciar",
+  "Start all stopped containers in this section": "Iniciar todos los contenedores detenidos de esta sección",
+  "Start all stopped VMs in this section": "Iniciar todas las máquinas virtuales detenidas de esta sección",
+  "Start {0}": "Iniciar {0}",
+  "started": "iniciado",
+  "starting": "iniciando",
+  "Starting…": "Iniciando…",
+  "Statistics": "Estadísticas",
+  "Statistics summary": "Resumen de estadísticas",
+  "Stats": "Estadísticas",
+  "Stats page": "Página de estadísticas",
+  "Status": "Estado",
+  "Stay with Aurora": "Mantener Aurora",
+  "Still loading. Docker is taking a moment to list the containers.": "Docker está tardando en mostrar la lista de contenedores.",
+  "Stop": "Detener",
+  "Stop all running containers in this section": "Detener todos los contenedores en marcha de esta sección",
+  "Stop all running VMs in this section": "Detener todas las máquinas virtuales en marcha de esta sección",
+  "Stop {0}": "Detener {0}",
+  "Stop {0} container?": "¿Detener {0} contenedor?",
+  "Stop {0} containers?": "¿Detener {0} contenedores?",
+  "Stop {0} VM?": "¿Detener {0} máquina virtual?",
+  "Stop {0} VMs?": "¿Detener {0} máquinas virtuales?",
+  "Stopped": "Detenido",
+  "stopping": "deteniendo",
+  "Storage": "Almacenamiento",
+  "Summary": "Resumen",
+  "Sunday": "Domingo",
+  "Support": "Soporte",
+  "suspending": "suspendiendo",
+  "Switch to FolderView3": "Cambiar a FolderView3",
+  "Switch to FolderView3?": "¿Cambiar a FolderView3?",
+  "Switch to the dark theme (for all browsers)": "Activar el tema oscuro en todos los navegadores",
+  "Switch to the light theme (for all browsers)": "Activar el tema claro en todos los navegadores",
+  "Symbols": "Símbolos",
+  "System, network service and preference settings.": "Ajustes del sistema, los servicios de red y las preferencias.",
+  "Tailscale WebUI": "Interfaz web de Tailscale",
+  "Temperature": "Temperatura",
+  "The check did not work.": "No se ha podido completar la comprobación.",
+  "The colour of highlights: the active menu entry, buttons, links, switches and bars. Pick one or type its code (such as `#e11d48`); **Default** goes back to the theme's blue. Lighter shades and the text on buttons are worked out from it. The login page uses it too.": "Color de la opción activa, los botones, enlaces, interruptores y barras. Elige un color o escribe su código, por ejemplo `#e11d48`. Pulsa **Predeterminado** para volver al azul de Aurora. La página de inicio de sesión usa el mismo color.",
+  "The file is empty.": "El archivo está vacío.",
+  "The FolderView3 plugin's folders": "Carpetas de FolderView3",
+  "The image could not be downloaded ({0}).": "No se ha podido descargar la imagen ({0}).",
+  "The image could not be downloaded.": "No se ha podido descargar la imagen.",
+  "The image is larger than 1 MB.": "La imagen supera 1 MB.",
+  "The image is too large for the server.": "La imagen es demasiado grande para el servidor.",
+  "The image must be at most 2048 × 2048 pixels.": "La imagen no puede superar los 2048 × 2048 píxeles.",
+  "The newest release on GitHub has no valid {0}.": "La última versión de GitHub no contiene un {0} válido.",
+  "The plugin's own look": "Estilo del complemento",
+  "The release notes could not be loaded from GitHub just now.": "No se han podido cargar las notas de la versión desde GitHub.",
+  "The server answered with status {0}.": "El servidor ha respondido con el estado {0}.",
+  "The server could not be reached.": "No se ha podido conectar con el servidor.",
+  "The server did not accept the change ({0}). You can still pick the theme under Settings > Display Settings.": "El servidor ha rechazado el cambio ({0}). Puedes elegir el tema en Ajustes > Ajustes de pantalla.",
+  "The server did not accept the change, so the card is back where it was.": "El servidor ha rechazado el cambio y la tarjeta ha vuelto a su posición anterior.",
+  "The server did not accept the change.": "El servidor ha rechazado el cambio.",
+  "The server did not accept the change. It will be lost when the page reloads.": "El servidor ha rechazado el cambio. Se perderá al recargar la página.",
+  "The server did not answer within a minute.": "El servidor no ha respondido en un minuto.",
+  "The server downloads and checks the image…": "Descargando y comprobando la imagen en el servidor…",
+  "The server refused the request; reload the page and try again.": "El servidor ha rechazado la petición. Recarga la página y vuelve a intentarlo.",
+  "The switch is currently off in this browser.": "El interruptor está desactivado en este navegador.",
+  "The theme was changed, but Aurora could not confirm that your other settings in dynamix.cfg are intact ({0}).": "Se ha cambiado el tema, pero Aurora no ha podido confirmar que se conserven tus otros ajustes de dynamix.cfg ({0}).",
+  "The update could not start right now; the plugin manager may still be busy (for example with the automatic update). Please try again in a moment.": "No se ha podido iniciar la actualización. Puede que el gestor de complementos esté ocupado con otra tarea, como una actualización automática. Inténtalo en un momento.",
+  "Theme blue": "Azul de Aurora",
+  "Theme changed, settings not confirmed": "Tema cambiado, ajustes sin confirmar",
+  "Theme not changed": "No se ha cambiado el tema",
+  "There are no release notes for this version on GitHub.": "GitHub no tiene notas para esta versión.",
+  "This container": "Este contenedor",
+  "This is not a PNG, JPEG, GIF or WebP image.": "El archivo debe ser una imagen PNG, JPEG, GIF o WebP.",
+  "This release has no notes.": "Esta versión no tiene notas.",
+  "this VM": "esta máquina virtual",
+  "Thursday": "Jueves",
+  "Time range": "Intervalo",
+  "Top bar (Unraid default)": "Barra superior (predeterminada de Unraid)",
+  "total": "total",
+  "Total power": "Potencia total",
+  "Tuesday": "Martes",
+  "unexpected answer from the server, status {0}": "respuesta inesperada del servidor, estado {0}",
+  "Ungrouped": "Sin agrupar",
+  "unknown": "desconocido",
+  "Unknown action.": "Acción desconocida.",
+  "Unraid default: Clear Sans": "Predeterminada de Unraid: Clear Sans",
+  "Up to date": "Al día",
+  "Up to date ({0}).": "Al día ({0}).",
+  "Update": "Actualizar",
+  "Update AuroraUnraid": "Actualizar Aurora",
+  "Update available": "Actualización disponible",
+  "Update channel": "Canal de actualizaciones",
+  "Update notifications": "Notificaciones de actualización",
+  "Update now": "Actualizar ahora",
+  "Update to {0}": "Actualizar a {0}",
+  "Updated automatically from {0} to {1}. Open the webGUI to see what changed.": "Actualizado automáticamente de {0} a {1}. Abre la interfaz web para ver los cambios.",
+  "Updated from {0} to {1}.": "Actualizado de {0} a {1}.",
+  "Updates": "Actualizaciones",
+  "Updates and failures": "Actualizaciones y fallos",
+  "Updates available": "Actualizaciones disponibles",
+  "Updates come from the plugin's releases on GitHub. Use \"Check for updates\" to look for a newer one now.": "Las actualizaciones se publican en GitHub. Pulsa «Buscar actualizaciones» para comprobar si hay una versión más reciente.",
+  "Upload": "Subir",
+  "Upload from PC…": "Subir desde el PC…",
+  "Uploading {0}…": "Subiendo {0}…",
+  "Uploading {0}… {1} %": "Subiendo {0}… {1} %",
+  "Uptime": "Tiempo en línea",
+  "Use a port number (1 to 65535) or a range such as 8000-8010.": "Introduce un número de puerto del 1 al 65535 o un intervalo, por ejemplo 8000-8010.",
+  "User shares and how they are exported and stored.": "Recursos compartidos y su configuración de exportación y almacenamiento.",
+  "Users overview": "Vista general de usuarios",
+  "Valid. This container has its own address, so the port cannot clash.": "Válido. Este contenedor tiene su propia dirección, así que el puerto no entra en conflicto.",
+  "Version {0}": "Versión {0}",
+  "Version {0} could not be installed automatically.": "No se ha podido instalar automáticamente la versión {0}.",
+  "Version {0} is available on GitHub (installed: {1}).": "La versión {0} está disponible en GitHub. Versión instalada: {1}.",
+  "View not changed": "No se ha cambiado la vista",
+  "View {0} logs": "Ver registros de {0}",
+  "Virtual machines and the resources assigned to them.": "Máquinas virtuales y sus recursos asignados.",
+  "Virtualisation": "Virtualización",
+  "VM icons": "Iconos de máquinas virtuales",
+  "Web address of an image": "Dirección web de una imagen",
+  "web interface": "interfaz web",
+  "WebUI": "Interfaz web",
+  "Wednesday": "Miércoles",
+  "What happened, or what would you like? Which page? Steps to reproduce help a lot.": "¿Qué ha pasado o qué te gustaría cambiar? Indica la página y los pasos para reproducirlo.",
+  "What's new": "Novedades",
+  "What's new in {0} versions": "Novedades de {0} versiones",
+  "When the plugin looks for a newer release on GitHub and installs it: once a week (the default) or a day at the chosen time (the server's time), or every hour. The next page you open after an update shows what changed; every check is noted in the system log.": "Cuándo busca e instala el complemento una versión más reciente de GitHub: una vez por semana (por defecto), una vez al día a la hora indicada del servidor o cada hora. Tras actualizar, la siguiente página muestra las novedades. Cada comprobación queda anotada en el registro del sistema.",
+  "Which automatic updates show an Unraid notification: each installed update and each one that failed (the default), only the failed ones, or none. The \"AuroraUnraid updated\" window on the next page is shown either way.": "Qué actualizaciones automáticas generan una notificación en Unraid: todas las instalaciones y los fallos (por defecto), solo los fallos o ninguna. El aviso «Aurora actualizado» se muestra igualmente al abrir la siguiente página.",
+  "Write": "Escritura",
+  "You are on the dev build {0}. The stable channel's newest release is {1}.": "Tienes la versión de desarrollo {0}. La última del canal estable es {1}.",
+  "You can switch back to Aurora's view at any time with the same switch.": "Puedes volver a la vista de Aurora en cualquier momento con el mismo interruptor.",
+  "Your containers and VMs will be shown in FolderView3's folders, fitted to the Aurora look, and a folder opens with a single click.": "Los contenedores y las máquinas virtuales se muestran en las carpetas de FolderView3 con el diseño de Aurora. Puedes abrir cada carpeta con un clic.",
+  "Your own changes": "Tus personalizaciones",
+  "Your own image": "Tu propia imagen",
+  "{0} (paused)": "{0} (en pausa)",
+  "{0} (stopped)": "{0} (detenido)",
+  "{0} and FolderView Plus are both installed": "{0} y FolderView Plus están instalados",
+  "{0} and FolderView Plus are both installed. This is not supported. Click for details.": "{0} y FolderView Plus están instalados. Esta combinación no es compatible. Pulsa para ver los detalles.",
+  "{0} container": "{0} contenedor",
+  "{0} containers": "{0} contenedores",
+  "{0} in {1} over time": "{0} en {1} a lo largo del tiempo",
+  "{0} of {1}": "{0} de {1}",
+  "{0} of {1} containers": "{0} de {1} contenedores",
+  "{0} of {1} running": "{0} de {1} en marcha",
+  "{0} orphan image": "{0} imagen huérfana",
+  "{0} orphan images": "{0} imágenes huérfanas",
+  "{0} paused": "{0} en pausa",
+  "{0} ports": "{0} puertos",
+  "{0} running": "{0} en marcha",
+  "{0} support": "Compatibilidad con {0}",
+  "{0} support is in beta": "La compatibilidad con {0} está en fase beta",
+  "{0} support is in beta and still has compatibility issues. Click for details.": "La compatibilidad con {0} está en fase beta y todavía tiene problemas. Pulsa para ver los detalles.",
+  "{0} VM": "{0} máquina virtual",
+  "{0} VMs": "{0} máquinas virtuales",
+  "{0}, sorted ascending": "{0}, orden ascendente",
+  "{0}, sorted descending": "{0}, orden descendente",
+  "{0}, update available": "{0}, actualización disponible"
+}
+AURORA_UNRAID_EOF
 cat > /usr/local/emhttp/plugins/AuroraUnraid/lang/zh_CN.json <<'AURORA_UNRAID_EOF'
 {
   "\"Dev builds\" also installs the test versions published between releases, so you get fixes and new features earlier, together with their rough edges. While a dev build is installed, a \"Dev\" badge in the top bar says so. To go back, choose \"Stable releases\", apply, and use \"Install stable\" below (or wait for the next stable release, which replaces the dev build).": "“开发版”还会安装两次正式发布之间推出的测试版本，因此你能更早获得修复和新功能，但也可能遇到尚未完善的地方。安装了开发版时，顶部栏会显示“Dev”标记。若要返回，请选择“稳定版”并应用，然后使用下方的“安装稳定版”（或等待下一个稳定版发布，它会替换开发版）。",
@@ -7221,6 +8235,7 @@ cat > /usr/local/emhttp/plugins/AuroraUnraid/lang/zh_CN.json <<'AURORA_UNRAID_EO
   "Aurora then follows {0}. Keep the one you want to use and remove the other under Plugins.": "此时 Aurora 会跟随 {0}。请保留你想使用的那个，并在“插件”中移除另一个。",
   "Aurora works with FolderView3 and FolderView Plus, but their support is still in beta: some pages and settings can still show compatibility issues.": "Aurora 可与 FolderView3 和 FolderView Plus 配合使用，但对它们的支持仍处于测试阶段：部分页面和设置可能仍存在兼容性问题。",
   "Aurora's list: columns, groups, filters and search": "Aurora 的列表：列、分组、筛选和搜索",
+  "Aurora's look": "Aurora 样式",
   "Aurora: Inter and Space Grotesk": "Aurora：Inter 和 Space Grotesk",
   "automatic update": "自动更新",
   "Automatic updates": "自动更新",
@@ -7280,6 +8295,7 @@ cat > /usr/local/emhttp/plugins/AuroraUnraid/lang/zh_CN.json <<'AURORA_UNRAID_EO
   "Diagnostics, system information and maintenance utilities.": "诊断、系统信息和维护工具。",
   "Disabled": "已禁用",
   "Disk I/O": "磁盘 I/O",
+  "Disk Location tile": "Disk Location 磁贴",
   "Disk utilisation": "磁盘使用率",
   "Disks": "磁盘",
   "Dismiss": "忽略",
@@ -7331,6 +8347,7 @@ cat > /usr/local/emhttp/plugins/AuroraUnraid/lang/zh_CN.json <<'AURORA_UNRAID_EO
   "History": "历史记录",
   "Host network: uses the ports it opens": "主机网络：直接使用它打开的端口",
   "I am working on full support. If something looks wrong, please report it on GitHub (Settings > User Utilities > AuroraUnraid has a form for it).": "我正在努力实现完整支持。如果发现显示不正常，请在 GitHub 上报告（设置 > 用户程序 > AuroraUnraid 中有相应的表单）。",
+  "How the Disk Location plugin's tile on the Dashboard looks. Aurora's look shows each bay as a card with its drive's status dot and keeps the colours and the layout you chose in Disk Location. The plugin's own look leaves the tile exactly as Disk Location draws it. Without the Disk Location plugin this setting does nothing.": "设置仪表板上 Disk Location 插件磁贴的外观。Aurora 样式将每个硬盘位显示为带有硬盘状态圆点的卡片，并保留你在 Disk Location 中选择的颜色和布局。插件自身样式则完全按照 Disk Location 的绘制方式显示磁贴。未安装 Disk Location 插件时，此设置不起作用。",
   "Icon for \"{0}\"": "“{0}”的图标",
   "idle": "空闲",
   "If the theme ever makes a page unusable, open any page with `?aurora=off` added to the address, for example `/Dashboard?aurora=off`. The plugin then loads nothing in that browser until you open a page with `?aurora=on`.": "如果主题导致某个页面无法使用，请在任意页面的地址后加上 `?aurora=off` 再打开，例如 `/Dashboard?aurora=off`。此后插件在该浏览器中不会加载任何内容，直到你打开带有 `?aurora=on` 的页面。",
@@ -7347,6 +8364,7 @@ cat > /usr/local/emhttp/plugins/AuroraUnraid/lang/zh_CN.json <<'AURORA_UNRAID_EO
   "Installed version {0} is the newest build.": "已安装的版本 {0} 是最新的构建。",
   "Installed version {0} is the newest release.": "已安装的版本 {0} 是最新的发布版本。",
   "Installing {0} failed: {1}": "安装 {0} 失败：{1}",
+  "Into \"{0}\"": "移入“{0}”",
   "Kind of report": "报告类型",
   "Last 24 hours": "最近 24 小时",
   "Last 31 days": "最近 31 天",
@@ -7374,11 +8392,14 @@ cat > /usr/local/emhttp/plugins/AuroraUnraid/lang/zh_CN.json <<'AURORA_UNRAID_EO
   "More info": "更多信息",
   "Move group down": "下移分组",
   "Move group up": "上移分组",
+  "Move to the top level": "移到顶层",
   "Mover": "Mover",
   "Moves the main menu into a sidebar on screens at least 1024 pixels wide. Needs a top-navigation Dynamix theme (Black or White).": "在宽度至少为 1024 像素的屏幕上，将主菜单移到侧边栏中。需要使用顶部导航的 Dynamix 主题（黑色或白色）。",
   "Navigation layout": "导航布局",
   "Network": "网络",
   "New group": "新建分组",
+  "New group inside \"{0}\"": "在“{0}”中新建分组",
+  "New group inside \"{0}\"…": "在“{0}”中新建分组…",
   "New group…": "新建分组…",
   "No container matches this filter.": "没有符合此筛选条件的容器。",
   "No container uses these images. They will be deleted from Docker: {0}.": "没有容器使用这些镜像。它们将从 Docker 中删除：{0}。",
@@ -7399,7 +8420,9 @@ cat > /usr/local/emhttp/plugins/AuroraUnraid/lang/zh_CN.json <<'AURORA_UNRAID_EO
   "offline": "离线",
   "OK": "确定",
   "One point is stored per minute. History is kept in memory for 31 days and starts again after a reboot.": "每分钟保存一个数据点。历史记录在内存中保留 31 天，重启后重新开始记录。",
+  "Only the group is removed. Its containers are kept and become ungrouped, and the groups inside it move up one level.": "只会移除分组。其中的容器会保留，并变为未分组；其中的分组会上移一级。",
   "Only the group is removed. Its containers are kept and become ungrouped.": "只会移除分组。其中的容器会保留，并变为未分组。",
+  "Only the group is removed. Its VMs are kept and become ungrouped, and the groups inside it move up one level.": "只会移除分组。其中的虚拟机会保留，并变为未分组；其中的分组会上移一级。",
   "Only the group is removed. Its VMs are kept and become ungrouped.": "只会移除分组。其中的虚拟机会保留，并变为未分组。",
   "Open issue on GitHub": "在 GitHub 上创建 issue",
   "Open Plugins": "打开插件页面",
@@ -7432,6 +8455,7 @@ cat > /usr/local/emhttp/plugins/AuroraUnraid/lang/zh_CN.json <<'AURORA_UNRAID_EO
   "Processor, memory, network and disk activity over time.": "处理器、内存、网络和磁盘活动随时间的变化。",
   "Progress": "进度",
   "Project page": "项目页面",
+  "Put this group inside another, or add a group inside it": "将此分组放入其他分组，或在其中添加分组",
   "Put your own rules in these files on the flash drive. They are loaded after the theme and survive plugin updates. `custom.css` and `custom.js` apply to every page of the webGUI, `custom-login.css` to the login page only (its colours are variables such as `--tp-primary`, `--tp-bg` and `--tp-card`):": "把你自己的规则写入闪存盘上的这些文件。它们在主题之后加载，插件更新后仍会保留。`custom.css` 和 `custom.js` 作用于 WebGUI 的每个页面，`custom-login.css` 只作用于登录页面（其颜色是 `--tp-primary`、`--tp-bg` 和 `--tp-card` 等变量）：",
   "Quick actions": "快捷操作",
   "Read": "读取",
@@ -7531,6 +8555,7 @@ cat > /usr/local/emhttp/plugins/AuroraUnraid/lang/zh_CN.json <<'AURORA_UNRAID_EO
   "The image is too large for the server.": "图片过大，服务器无法接收。",
   "The image must be at most 2048 × 2048 pixels.": "图片最大为 2048 × 2048 像素。",
   "The newest release on GitHub has no valid {0}.": "GitHub 上的最新发布版本中没有有效的 {0}。",
+  "The plugin's own look": "插件自身样式",
   "The release notes could not be loaded from GitHub just now.": "暂时无法从 GitHub 加载发行说明。",
   "The server answered with status {0}.": "服务器返回了状态 {0}。",
   "The server could not be reached.": "无法连接服务器。",
@@ -7876,7 +8901,8 @@ cat > /usr/local/emhttp/plugins/AuroraUnraid/scripts/enhance.js <<'AURORA_UNRAID
   // The first `max` of them are shown and "+n" for the rest; each icon's tooltip is the app's
   // name. An app with a target (the element whose click opens its menu) opens that menu when
   // its icon is clicked. The strip is only rebuilt when the apps or their states change.
-  //   apps: [{ name, src, state: 'running' | 'paused' | 'stopped', update, target }]
+  //   apps: [{ name, src, glyph, state: 'running' | 'paused' | 'stopped', update, target }]
+  //   (glyph: the classes of a font icon, for an app whose icon is one instead of an image)
   const STRIP_ORDER = { running: 0, paused: 1, stopped: 2 };
   /**
    * Draws a strip of app icons (a group's or a folder's members) with at most max icons, apps with
@@ -7892,7 +8918,10 @@ cat > /usr/local/emhttp/plugins/AuroraUnraid/scripts/enhance.js <<'AURORA_UNRAID
       strip.addEventListener('click', openFromStrip);
       strip.addEventListener('keydown', openFromStrip);
     }
-    const signature = apps.map(function (app) { return app.name + ':' + app.state + (app.update ? ':u' : '') + (app.target ? '' : ':-'); }).join('|');
+    // The icon is part of it: Unraid swaps a container's image for its "no image" icon when it fails
+    // to load, and a strip that kept the first one it saw showed that icon until the next start or
+    // stop, then the real one again.
+    const signature = apps.map(function (app) { return app.name + ':' + app.state + (app.update ? ':u' : '') + (app.target ? '' : ':-') + ':' + (app.glyph || app.src || ''); }).join('|');
     if (strip.dataset.apps === signature) return;
     strip.dataset.apps = signature;
     const shown = apps.slice(0, max).map(function (app) {
@@ -7904,6 +8933,11 @@ cat > /usr/local/emhttp/plugins/AuroraUnraid/scripts/enhance.js <<'AURORA_UNRAID
         item.setAttribute('role', 'button');
         item.tabIndex = 0;
       }
+      if (app.glyph && !app.src) {
+        item.classList.add('tp-app-glyph');
+        item.append(element('i', app.glyph));
+        return item;
+      }
       const image = element('img');
       image.src = app.src || '/plugins/dynamix.docker.manager/images/question.png';
       image.alt = '';
@@ -7914,6 +8948,19 @@ cat > /usr/local/emhttp/plugins/AuroraUnraid/scripts/enhance.js <<'AURORA_UNRAID
     if (apps.length > max) shown.push(element('span', 'tp-app-more', '+' + (apps.length - max)));
     strip.replaceChildren(...shown);
     strip.hidden = !apps.length;
+  }
+
+  /**
+   * The icon of one of Unraid's app elements (a row's or chip's icon trigger) for an icon strip:
+   * { src } for an image, { glyph } for a font icon (a container whose template names a Font
+   * Awesome or Unraid icon, drawn as <i class="fa fa-... img">), or {} when it has none.
+   */
+  function appPicture(trigger) {
+    const picture = trigger && trigger.querySelector('img, i');
+    if (!picture) return {};
+    if (picture.tagName === 'IMG') return { src: picture.src };
+    const glyph = [...picture.classList].filter(function (name) { return name !== 'img'; }).join(' ');
+    return glyph ? { glyph: glyph } : {};
   }
 
   /**
@@ -7943,6 +8990,91 @@ cat > /usr/local/emhttp/plugins/AuroraUnraid/scripts/enhance.js <<'AURORA_UNRAID
    */
   function validGroups(list) {
     return Array.isArray(list) ? list.filter(function (group) { return group && typeof group.name === 'string' && Array.isArray(group.containers); }) : [];
+  }
+
+  // Groups can sit inside other groups (#47), named in "parent"; three levels at most, the same
+  // limit include/docker-groups.php keeps.
+  const GROUP_LEVELS = 3;
+
+  /**
+   * The group a group sits in, or null for a top-level group. A parent that does not exist, a
+   * loop (A in B in A) or a chain deeper than GROUP_LEVELS counts as top level, so a damaged
+   * file never hides a group.
+   */
+  function groupParent(groups, group) {
+    if (typeof group.parent !== 'string' || !group.parent) return null;
+    const parent = groups.find(function (other) { return other !== group && other.name === group.parent; }) || null;
+    let level = 1;
+    for (let step = parent; step; step = groups.find(function (other) { return other !== step && other.name === step.parent; }) || null) {
+      if (step === group || level >= GROUP_LEVELS) return null;
+      level++;
+    }
+    return parent;
+  }
+
+  /**
+   * The groups in the order the tabs show them: each group followed by the groups inside it
+   * (depth first), groups of the same parent in their saved order. Each entry is { group, depth,
+   * parent }, depth 0 for a top-level group.
+   */
+  function groupTree(groups) {
+    const parents = new Map(groups.map(function (group) { return [group, groupParent(groups, group)]; }));
+    const tree = [];
+    const visit = function (parent, depth) {
+      groups.forEach(function (group) {
+        if (parents.get(group) !== parent) return;
+        tree.push({ group: group, depth: depth, parent: parent });
+        visit(group, depth + 1);
+      });
+    };
+    visit(null, 0);
+    return tree;
+  }
+
+  /**
+   * A group and every group inside it, at any depth.
+   */
+  function groupWithDescendants(groups, group) {
+    const found = [group];
+    for (let index = 0; index < found.length; index++) {
+      groups.forEach(function (other) {
+        if (!found.includes(other) && groupParent(groups, other) === found[index]) found.push(other);
+      });
+    }
+    return found;
+  }
+
+  /**
+   * The sections of a tab's list in display order, one per group (see groupTree), each with
+   *   members: its own containers or VMs (the rows placed under its header),
+   *   items: those of the groups inside it too (counted, started and stopped with it),
+   *   depth, first / last among the groups of its parent (for the up / down buttons),
+   *   collapsed: closed itself, hidden: inside a closed group.
+   * isCollapsed(key) says whether a section is closed; key is 'g:' + the group's name.
+   */
+  function groupSections(store, items, isCollapsed) {
+    const tree = groupTree(store.groups);
+    const path = [];
+    return tree.map(function (entry) {
+      const family = new Set(groupWithDescendants(store.groups, entry.group));
+      const siblings = tree.filter(function (other) { return other.parent === entry.parent; });
+      const key = 'g:' + entry.group.name;
+      const section = {
+        key: key,
+        group: entry.group,
+        title: entry.group.name,
+        depth: entry.depth,
+        members: items.filter(function (item) { return store.of(item.name) === entry.group; }),
+        items: items.filter(function (item) { return family.has(store.of(item.name)); }),
+        first: siblings[0] === entry,
+        last: siblings[siblings.length - 1] === entry,
+        collapsed: isCollapsed(key),
+      };
+      path.length = entry.depth;
+      section.hidden = path.some(function (outer) { return outer.collapsed || outer.hidden; });
+      path.push(section);
+      return section;
+    });
   }
 
   // Symbols offered for a group's icon: Font Awesome 4.7, which Unraid ships.
@@ -8319,6 +9451,47 @@ cat > /usr/local/emhttp/plugins/AuroraUnraid/scripts/enhance.js <<'AURORA_UNRAID
     document.addEventListener('click', closeMenu);
     document.addEventListener('keydown', function (event) { if (event.key === 'Escape') closeMenu(); });
 
+    /**
+     * Opens a small menu under anchor. entries: { icon, text, depth (indent), onClick } or the
+     * string 'divider'; a click closes the menu, then runs onClick.
+     */
+    const showMenu = function (anchor, entries) {
+      closeMenu();
+      const list = element('ul', 'dropdown-menu tp-group-menu');
+      entries.forEach(function (entry) {
+        if (entry === 'divider') {
+          list.append(element('li', 'divider'));
+          return;
+        }
+        const item = element('li');
+        const link = element('a');
+        link.href = '#';
+        if (entry.depth) link.style.setProperty('--tp-menu-depth', String(entry.depth));
+        link.append(element('i', 'fa fa-fw ' + entry.icon), ' ' + entry.text);
+        link.addEventListener('click', function (event) {
+          event.preventDefault();
+          closeMenu();
+          entry.onClick();
+        });
+        item.append(link);
+        list.append(item);
+      });
+      document.body.append(list);
+      const box = anchor.getBoundingClientRect();
+      list.style.cssText = 'display:block;position:fixed;z-index:10001;margin:0';
+      list.style.top = Math.min(box.bottom + 6, window.innerHeight - list.offsetHeight - 8) + 'px';
+      list.style.left = Math.max(8, Math.min(box.right - list.offsetWidth, window.innerWidth - list.offsetWidth - 8)) + 'px';
+      menu = list;
+    };
+
+    /**
+     * How many levels a group and the groups inside it take up (1 without groups inside).
+     */
+    const levelsOf = function (group) {
+      const below = store.groups.filter(function (other) { return groupParent(store.groups, other) === group; });
+      return 1 + below.reduce(function (most, other) { return Math.max(most, levelsOf(other)); }, 0);
+    };
+
     const store = {
       groups: [],
       load: function () {
@@ -8356,9 +9529,10 @@ cat > /usr/local/emhttp/plugins/AuroraUnraid/scripts/enhance.js <<'AURORA_UNRAID
         return store.groups.find(function (group) { return group.containers.includes(name); }) || null;
       },
       // Asks for a name; resolves with the new group, an existing group of that name, or null.
-      create: function () {
+      // A new group goes inside parent when one is given (an existing one stays where it is).
+      create: function (parent) {
         return modal({
-          title: t('New group'),
+          title: parent ? t('New group inside "{0}"', parent.name) : t('New group'),
           message: type === 'vm'
             ? t('Give the group a name. VMs are added to it from their folder button, or by dragging them into it while the list is unlocked.')
             : t('Give the group a name. Containers are added to it from their folder button, or by dragging them into it while the list is unlocked.'),
@@ -8369,9 +9543,30 @@ cat > /usr/local/emhttp/plugins/AuroraUnraid/scripts/enhance.js <<'AURORA_UNRAID
           const existing = store.groups.find(function (group) { return group.name.toLowerCase() === name.toLowerCase(); });
           if (existing) return existing;
           const group = { name: name, containers: [] };
+          if (parent) group.parent = parent.name;
           store.groups.push(group);
           return group;
         });
+      },
+      // The group this one sits in, or null at the top level (see groupParent).
+      parentOf: function (group) {
+        return groupParent(store.groups, group);
+      },
+      // The groups group can be put inside: not itself or a group inside it, and only where all
+      // its levels still fit within GROUP_LEVELS.
+      possibleParents: function (group) {
+        const own = groupWithDescendants(store.groups, group);
+        const room = GROUP_LEVELS - levelsOf(group);
+        return groupTree(store.groups).filter(function (entry) { return !own.includes(entry.group) && entry.depth < room; });
+      },
+      // Puts group inside parent (null: back to the top level), after the groups already there.
+      nest: function (group, parent) {
+        if (store.parentOf(group) === parent) return;
+        if (parent && !store.possibleParents(group).some(function (entry) { return entry.group === parent; })) return;
+        if (parent) group.parent = parent.name;
+        else delete group.parent;
+        store.groups = store.groups.filter(function (other) { return other !== group; }).concat(group);
+        store.save();
       },
       assign: function (name, group) {
         store.groups.forEach(function (other) {
@@ -8380,12 +9575,17 @@ cat > /usr/local/emhttp/plugins/AuroraUnraid/scripts/enhance.js <<'AURORA_UNRAID
         if (group) group.containers.push(name);
         store.save();
       },
-      // One place up (-1) or down (1) in the order of the groups.
+      // One place up (-1) or down (1) among the groups of the same parent; the groups inside it
+      // move with it.
       move: function (group, step) {
+        const parent = store.parentOf(group);
+        const siblings = store.groups.filter(function (other) { return store.parentOf(other) === parent; });
+        const other = siblings[siblings.indexOf(group) + step];
+        if (!other) return;
         const from = store.groups.indexOf(group);
-        const to = from + step;
-        if (from < 0 || to < 0 || to >= store.groups.length) return;
-        store.groups.splice(to, 0, store.groups.splice(from, 1)[0]);
+        const to = store.groups.indexOf(other);
+        store.groups[from] = other;
+        store.groups[to] = group;
         store.save();
       },
       rename: function (group) {
@@ -8399,6 +9599,8 @@ cat > /usr/local/emhttp/plugins/AuroraUnraid/scripts/enhance.js <<'AURORA_UNRAID
           confirmLabel: t('Rename'),
         }).then(function (name) {
           if (!name || name === group.name) return;
+          // The groups inside it name it as their parent.
+          store.groups.forEach(function (other) { if (other.parent === group.name) other.parent = name; });
           group.name = name;
           store.save();
         });
@@ -8412,52 +9614,66 @@ cat > /usr/local/emhttp/plugins/AuroraUnraid/scripts/enhance.js <<'AURORA_UNRAID
           store.save();
         });
       },
+      // Deletes a group after asking; the groups inside it move up one level, into its parent.
       remove: function (group) {
+        const parent = store.parentOf(group);
+        const inside = store.groups.filter(function (other) { return store.parentOf(other) === group; });
+        let message = type === 'vm'
+          ? t('Only the group is removed. Its VMs are kept and become ungrouped.')
+          : t('Only the group is removed. Its containers are kept and become ungrouped.');
+        if (inside.length) {
+          message = type === 'vm'
+            ? t('Only the group is removed. Its VMs are kept and become ungrouped, and the groups inside it move up one level.')
+            : t('Only the group is removed. Its containers are kept and become ungrouped, and the groups inside it move up one level.');
+        }
         modal({
           title: t('Delete "{0}"?', group.name),
-          message: type === 'vm'
-            ? t('Only the group is removed. Its VMs are kept and become ungrouped.')
-            : t('Only the group is removed. Its containers are kept and become ungrouped.'),
+          message: message,
           confirmLabel: t('Delete group'),
           danger: true,
         }).then(function (confirmed) {
           if (!confirmed) return;
+          inside.forEach(function (other) {
+            if (parent) other.parent = parent.name;
+            else delete other.parent;
+          });
           store.groups = store.groups.filter(function (other) { return other !== group; });
           store.save();
         });
       },
-      // Small menu next to a folder button: pick a group, make a new one, or leave the group.
+      // Small menu next to a folder button: pick a group (indented inside its parent), make a
+      // new one, or leave the group.
       openMenu: function (anchor, name) {
-        closeMenu();
         const current = store.of(name);
-        const list = element('ul', 'dropdown-menu tp-group-menu');
-        const entry = function (icon, text, onClick) {
-          const item = element('li');
-          const link = element('a');
-          link.href = '#';
-          link.append(element('i', 'fa fa-fw ' + icon), ' ' + text);
-          link.addEventListener('click', function (event) {
-            event.preventDefault();
-            closeMenu();
-            onClick();
-          });
-          item.append(link);
-          list.append(item);
-        };
-        store.groups.forEach(function (group) {
-          entry(group === current ? 'fa-check' : 'fa-folder-o', group.name, function () { store.assign(name, group); });
+        const tree = groupTree(store.groups);
+        const entries = tree.map(function (entry) {
+          return { icon: entry.group === current ? 'fa-check' : 'fa-folder-o', text: entry.group.name, depth: entry.depth, onClick: function () { store.assign(name, entry.group); } };
         });
-        if (store.groups.length) list.append(element('li', 'divider'));
-        entry('fa-plus', t('New group…'), function () {
+        if (tree.length) entries.push('divider');
+        entries.push({ icon: 'fa-plus', text: t('New group…'), onClick: function () {
           store.create().then(function (group) { if (group) store.assign(name, group); });
+        } });
+        if (current) entries.push({ icon: 'fa-times', text: t('Remove from group'), onClick: function () { store.assign(name, null); } });
+        showMenu(anchor, entries);
+      },
+      // The menu of a group header's "Groups inside groups" button: a new group inside this
+      // one, the groups this one can move into, or back to the top level.
+      openNestMenu: function (anchor, group) {
+        const parent = store.parentOf(group);
+        const entries = [];
+        if (groupTree(store.groups).find(function (entry) { return entry.group === group; }).depth < GROUP_LEVELS - 1) {
+          entries.push({ icon: 'fa-plus', text: t('New group inside "{0}"…', group.name), onClick: function () {
+            store.create(group).then(function (created) { if (created) store.save(); });
+          } });
+        }
+        const targets = store.possibleParents(group);
+        if (entries.length && (targets.length || parent)) entries.push('divider');
+        targets.forEach(function (entry) {
+          entries.push({ icon: entry.group === parent ? 'fa-check' : 'fa-folder-o', text: t('Into "{0}"', entry.group.name), depth: entry.depth, onClick: function () { store.nest(group, entry.group); } });
         });
-        if (current) entry('fa-times', t('Remove from group'), function () { store.assign(name, null); });
-        document.body.append(list);
-        const box = anchor.getBoundingClientRect();
-        list.style.cssText = 'display:block;position:fixed;z-index:10001;margin:0';
-        list.style.top = Math.min(box.bottom + 6, window.innerHeight - list.offsetHeight - 8) + 'px';
-        list.style.left = Math.max(8, Math.min(box.right - list.offsetWidth, window.innerWidth - list.offsetWidth - 8)) + 'px';
-        menu = list;
+        // Never empty: a group either has room for one inside it or sits in another.
+        if (parent) entries.push({ icon: 'fa-level-up', text: t('Move to the top level'), onClick: function () { store.nest(group, null); } });
+        showMenu(anchor, entries);
       },
     };
     return store;
@@ -8501,7 +9717,8 @@ cat > /usr/local/emhttp/plugins/AuroraUnraid/scripts/enhance.js <<'AURORA_UNRAID
   /**
    * A section's header row on the Docker or VMs tab: open / close with the name and count, the
    * members' icons, and buttons to start or stop the whole section, move the group up or down,
-   * rename or delete it (the last four not for "Ungrouped"). The row's tpItems are the section's
+   * put it inside another group or add one inside it, change its icon, rename or delete it (none
+   * of these for "Ungrouped"). The row's tpItems are the section's
    * members ({ name, running, paused }), set by the tab on every refresh.
    *   options: { noun ('container' / 'VM'), onToggle(), start(stopped items), stop(running items), load,
    *              removeAll(items): a "Remove all" button instead of start and stop (Docker's orphan images) }
@@ -8564,6 +9781,10 @@ cat > /usr/local/emhttp/plugins/AuroraUnraid/scripts/enhance.js <<'AURORA_UNRAID
       row.tpUp = iconButton('arrow-up', t('Move group up'), function () { store.move(group, -1); }, 'tp-group-move');
       row.tpDown = iconButton('arrow-down', t('Move group down'), function () { store.move(group, 1); }, 'tp-group-move');
       actions.append(row.tpUp, row.tpDown);
+      actions.append(iconButton('sitemap', t('Put this group inside another, or add a group inside it'), function (event) {
+        event.stopPropagation();
+        store.openNestMenu(event.currentTarget, group);
+      }, 'tp-group-nest-button'));
       actions.append(iconButton('picture-o', t('Change the group icon'), function () { store.chooseIcon(group); }, 'tp-group-icon-button'));
       actions.append(iconButton('pencil', t('Rename group'), function () { store.rename(group); }));
       actions.append(iconButton('trash-o', texts.deleteGroup, function () { store.remove(group); }, 'tp-danger'));
@@ -8607,13 +9828,17 @@ cat > /usr/local/emhttp/plugins/AuroraUnraid/scripts/enhance.js <<'AURORA_UNRAID
 
   /**
    * Moves a group by dragging its header's grip (mouse, pen or touch) above or below another
-   * group; its members move with it. A line shows where it will go. "Ungrouped" stays last.
+   * group of the same parent; its members and the groups inside it move with it. A line shows
+   * where it will go. "Ungrouped" stays last.
    */
   function dragGroup(row, grip, store) {
     grip.addEventListener('pointerdown', function (event) {
       if (event.button !== 0 || !listsUnlocked()) return;
       const list = row.parentElement;
-      const others = list ? [...list.querySelectorAll(':scope > tr.tp-group')].filter(function (header) { return header.tpGroup && header !== row; }) : [];
+      const parent = store.parentOf(row.tpGroup);
+      const others = list ? [...list.querySelectorAll(':scope > tr.tp-group')].filter(function (header) {
+        return header.tpGroup && header !== row && store.parentOf(header.tpGroup) === parent;
+      }) : [];
       if (!others.length) return;
       event.preventDefault();
       grip.setPointerCapture(event.pointerId);
@@ -8627,14 +9852,16 @@ cat > /usr/local/emhttp/plugins/AuroraUnraid/scripts/enhance.js <<'AURORA_UNRAID
           const box = header.getBoundingClientRect();
           return box.top + box.height / 2 < y;
         }).length;
-        // The line goes above the group that will follow, or under the last group's section.
+        // The line goes above the group that will follow, or under the last group's section
+        // (the groups inside it included).
         const next = others[place];
         let lineY;
         if (next) {
           lineY = next.getBoundingClientRect().top;
         } else {
           let end = others[others.length - 1];
-          for (let sibling = end.nextElementSibling; sibling && !(sibling.classList.contains('tp-group') && sibling !== row); sibling = sibling.nextElementSibling) {
+          const depth = end.tpDepth || 0;
+          for (let sibling = end.nextElementSibling; sibling && !(sibling.classList.contains('tp-group') && sibling !== row && (sibling.tpDepth || 0) <= depth); sibling = sibling.nextElementSibling) {
             if (sibling.offsetParent && sibling !== row) end = sibling;
           }
           lineY = end.getBoundingClientRect().bottom;
@@ -8659,7 +9886,9 @@ cat > /usr/local/emhttp/plugins/AuroraUnraid/scripts/enhance.js <<'AURORA_UNRAID
         order.splice(place, 0, group);
         const current = store.groups.filter(function (entry) { return order.includes(entry); });
         if (order.every(function (entry, index) { return entry === current[index]; })) return;
-        store.groups = order.concat(store.groups.filter(function (entry) { return !order.includes(entry); }));
+        // The groups of this parent take the places they had in the saved list, in the new order.
+        let next = 0;
+        store.groups = store.groups.map(function (entry) { return order.includes(entry) ? order[next++] : entry; });
         store.save();
       };
       grip.addEventListener('pointermove', onMove);
@@ -8671,7 +9900,7 @@ cat > /usr/local/emhttp/plugins/AuroraUnraid/scripts/enhance.js <<'AURORA_UNRAID
 
   /**
    * Fills in a section header: the group's icon, name, count, the members' icons, open or closed,
-   * and which move buttons work.
+   * how far it is indented (a group inside another, #47), and which move buttons work.
    */
   function updateSectionHeader(header, section, options) {
     const running = section.items.filter(function (item) { return item.running; }).length;
@@ -8686,9 +9915,13 @@ cat > /usr/local/emhttp/plugins/AuroraUnraid/scripts/enhance.js <<'AURORA_UNRAID
     appStrip(header.querySelector('.tp-group-apps'), section.items.map(options.app), 8);
     header.classList.toggle('tp-collapsed', section.collapsed);
     header.querySelector('.tp-group-toggle').setAttribute('aria-expanded', String(!section.collapsed));
+    const depth = section.depth || 0;
+    header.tpDepth = depth;
+    header.classList.toggle('tp-group-nested', depth > 0);
+    if (header.style.getPropertyValue('--tp-group-depth') !== String(depth)) header.style.setProperty('--tp-group-depth', String(depth));
     if (header.tpUp) {
-      header.tpUp.disabled = section.index === 0;
-      header.tpDown.disabled = section.index === options.groupCount - 1;
+      header.tpUp.disabled = section.first;
+      header.tpDown.disabled = section.last;
     }
   }
 
@@ -9799,20 +11032,19 @@ cat > /usr/local/emhttp/plugins/AuroraUnraid/scripts/enhance.js <<'AURORA_UNRAID
 
     /**
      * Puts the section headers and their containers in order at the top of the list: the groups
-     * in their saved order, then "Ungrouped"; the containers in each section (and the whole list
-     * when there are no groups) in Unraid's order. Runs after every refresh, and moves nothing
+     * in their saved order, each followed by the groups inside it (#47), then "Ungrouped"; the
+     * containers in each section (and the whole list when there are no groups) in Unraid's order.
+     * A closed group hides the groups inside it too. Runs after every refresh, and moves nothing
      * when the order is already right.
      */
     function layoutGroups(rows, orphans) {
-      const sections = store.groups.map(function (group) {
-        return { key: 'g:' + group.name, group: group, title: group.name, items: sortRows(rows.filter(function (item) { return group.containers.includes(item.name); })) };
-      });
+      const sections = groupSections(store, sortRows(rows), function (key) { return collapsed.has(key); });
       const grouped = sections.length > 0;
       if (grouped) {
         const rest = sortRows(rows.filter(function (item) { return !store.of(item.name); }));
-        if (rest.length) sections.push({ key: UNGROUPED, group: null, title: t('Ungrouped'), items: rest });
+        if (rest.length) sections.push({ key: UNGROUPED, group: null, title: t('Ungrouped'), items: rest, members: rest, first: true, last: true, hidden: false });
       }
-      if (orphans.length) sections.push({ key: ORPHANS, group: null, title: t('Orphans'), items: orphans, orphans: true });
+      if (orphans.length) sections.push({ key: ORPHANS, group: null, title: t('Orphans'), items: orphans, members: orphans, orphans: true, hidden: false });
       const wanted = new Set(sections.map(function (section) { return section.key; }));
       groupRows.forEach(function (row, key) {
         if (!wanted.has(key)) {
@@ -9827,7 +11059,7 @@ cat > /usr/local/emhttp/plugins/AuroraUnraid/scripts/enhance.js <<'AURORA_UNRAID
         const header = groupRow(section.key, section.group);
         header.tpItems = section.items;
         header.tpKey = section.key;
-        section.index = index;
+        header.tpHidden = Boolean(section.hidden);
         section.collapsed = collapsed.has(section.key);
         if (section.orphans) {
           updateSectionHeader(header, section, {
@@ -9844,11 +11076,10 @@ cat > /usr/local/emhttp/plugins/AuroraUnraid/scripts/enhance.js <<'AURORA_UNRAID
         }
         updateSectionHeader(header, section, {
           noun: 'container',
-          groupCount: store.groups.length,
           app: function (item) {
-            const image = item.row.querySelector('td.ct-name img.img');
             const trigger = item.row.querySelector('td.ct-name span.hand[id]');
-            return { name: item.name, src: image && image.src, state: item.paused ? 'paused' : item.running ? 'running' : 'stopped', update: item.update, target: trigger };
+            const picture = appPicture(trigger);
+            return { name: item.name, src: picture.src, glyph: picture.glyph, state: item.paused ? 'paused' : item.running ? 'running' : 'stopped', update: item.update, target: trigger };
           },
         });
         const load = sectionLoad(section.items);
@@ -9857,8 +11088,9 @@ cat > /usr/local/emhttp/plugins/AuroraUnraid/scripts/enhance.js <<'AURORA_UNRAID
         header.querySelector('.tp-group-mem').hidden = !load.mem;
         header.querySelector('.tp-group-load').hidden = !load.cpu;
         order.push(header);
-        section.items.forEach(function (item) {
-          item.collapsed = section.collapsed;
+        section.members.forEach(function (item) {
+          // A boolean: classList.toggle() with undefined flips the class instead of clearing it.
+          item.collapsed = Boolean(section.collapsed || section.hidden);
           order.push(item.row);
         });
       });
@@ -10066,12 +11298,12 @@ cat > /usr/local/emhttp/plugins/AuroraUnraid/scripts/enhance.js <<'AURORA_UNRAID
           || (activeFilter === 'stopped' && !item.running && !item.paused)
           || (activeFilter === 'updates' && item.update);
         item.visible = matchesFilter && item.text.includes(query);
-        item.row.classList.toggle('tp-filtered-out', !item.visible || item.collapsed);
+        item.row.classList.toggle('tp-filtered-out', !item.visible || Boolean(item.collapsed));
       });
       // Orphan images are no containers: they show with "All" only.
       orphans.forEach(function (item) {
         item.visible = activeFilter === 'all' && item.text.includes(query);
-        item.row.classList.toggle('tp-filtered-out', !item.visible || item.collapsed);
+        item.row.classList.toggle('tp-filtered-out', !item.visible || Boolean(item.collapsed));
       });
       // A section whose containers are all filtered away is hidden with them; an empty group
       // stays visible so it can be filled, unless a filter or search is active.
@@ -10079,7 +11311,7 @@ cat > /usr/local/emhttp/plugins/AuroraUnraid/scripts/enhance.js <<'AURORA_UNRAID
         const items = header.tpItems || [];
         const filtering = activeFilter !== 'all' || query !== '';
         const show = items.length ? items.some(function (item) { return item.visible; }) : !filtering;
-        header.classList.toggle('tp-filtered-out', !show);
+        header.classList.toggle('tp-filtered-out', !show || header.tpHidden);
       });
     }
 
@@ -11040,9 +12272,9 @@ cat > /usr/local/emhttp/plugins/AuroraUnraid/scripts/enhance.js <<'AURORA_UNRAID
   function chipApps(chips) {
     return chips.map(function (chip) {
       const hand = chip.querySelector(':scope > span.hand');
-      const image = hand && hand.querySelector('img');
+      const picture = appPicture(hand);
       const state = chip.classList.contains('paused') ? 'paused' : chip.classList.contains('started') ? 'running' : 'stopped';
-      return { name: chipName(chip), src: image && image.src, state: state, update: chipUpdate(chip), target: hand };
+      return { name: chipName(chip), src: picture.src, glyph: picture.glyph, state: state, update: chipUpdate(chip), target: hand };
     });
   }
 
@@ -11495,14 +12727,17 @@ cat > /usr/local/emhttp/plugins/AuroraUnraid/scripts/enhance.js <<'AURORA_UNRAID
    * Community Applications: its Change Log, Credits and Statistics view is shown as a modal by
    * the theme; a click on the dimmed backdrop closes it like its own close button. App names in
    * the search field are not spell-checked (no red underline).
-   * Dashboard, Disk Location tile: each bay lists the colours of its drive's orbs (grey for an
-   * empty bay, green, yellow, red, blue) in data-tp-orbs, which theme.css tints the bay by.
+   * Dashboard, Disk Location tile (in Aurora's look, not with "the plugin's own look"): each bay
+   * lists the colours of its drive's orbs (grey for an empty bay, green, yellow, red, blue) in
+   * data-tp-orbs, which theme.css marks the bay by, and gets in data-tp-ink whether its number
+   * reads better in white or black on the colour the user gave the bay in Disk Location (#48).
    * Asked with :has() in the stylesheet instead, every table cell on every page took part in
-   * each restyle (FolderView Plus's Docker list loaded half again as slowly).
+   * each restyle (FolderView Plus's Docker list loaded half again as slowly). The groups then
+   * shrink to fit the tile (diskLocationFit).
    */
   function diskLocationBays() {
     const tile = document.getElementById('tblDiskLocation');
-    if (!tile) return;
+    if (!tile || document.documentElement.classList.contains('tp-disklocation-plugin')) return;
     tile.querySelectorAll(':is(.flex-container-layout_h, .flex-container-layout_v) > div').forEach(function (bay) {
       const colours = [];
       bay.querySelectorAll('i.orb-disklocation').forEach(function (orb) {
@@ -11510,7 +12745,62 @@ cat > /usr/local/emhttp/plugins/AuroraUnraid/scripts/enhance.js <<'AURORA_UNRAID
         if (colour && !colours.includes(colour)) colours.push(colour);
       });
       if (colours.length) bay.dataset.tpOrbs = colours.join(' ');
+      const ink = inkFor(getComputedStyle(bay).backgroundColor);
+      if (ink) bay.dataset.tpInk = ink;
     });
+    diskLocationFit(tile);
+  }
+
+  /**
+   * 'light' or 'dark': the text colour (white or black) with the higher contrast on a CSS colour
+   * such as "rgb(239, 100, 65)"; null for a transparent or unreadable colour.
+   */
+  function inkFor(colour) {
+    const parts = (colour.match(/[\d.]+/g) || []).map(Number);
+    if (parts.length < 3 || (parts.length > 3 && parts[3] < 0.5)) return null;
+    const channel = function (value) {
+      const share = value / 255;
+      return share <= 0.04045 ? share / 12.92 : Math.pow((share + 0.055) / 1.055, 2.4);
+    };
+    const luminance = 0.2126 * channel(parts[0]) + 0.7152 * channel(parts[1]) + 0.0722 * channel(parts[2]);
+    // Contrast with white (1.05 / (L + 0.05)) against contrast with black ((L + 0.05) / 0.05).
+    return 1.05 / (luminance + 0.05) >= (luminance + 0.05) / 0.05 ? 'light' : 'dark';
+  }
+
+  /**
+   * Disk Location tile: when the widest group is wider than the tile (a long row of bays in
+   * Aurora's cards), every group is shrunk by the same factor (--tp-dl-zoom, at least half size)
+   * so nothing is cut off and the bays keep one size. Measured again when the tile's width
+   * changes (window, Dashboard columns).
+   */
+  function diskLocationFit(tile) {
+    const cell = tile.querySelector('.dl-group-wrap') && tile.querySelector('.dl-group-wrap').parentElement;
+    if (!cell) return;
+    let lastWidth = -1;
+    const fit = function () {
+      const style = getComputedStyle(cell);
+      const room = cell.clientWidth - parseFloat(style.paddingLeft) - parseFloat(style.paddingRight);
+      if (room <= 0 || room === lastWidth) return;
+      lastWidth = room;
+      tile.style.removeProperty('--tp-dl-zoom');
+      let widest = 0;
+      cell.querySelectorAll(':scope > .dl-group-wrap').forEach(function (group) {
+        let left = Infinity;
+        let right = -Infinity;
+        group.querySelectorAll('.grid-container [id^="bg4-"], .grid-container .flex-container-layout_h > div, .grid-container .flex-container-layout_v > div').forEach(function (bay) {
+          const box = bay.getBoundingClientRect();
+          left = Math.min(left, box.left);
+          right = Math.max(right, box.right);
+        });
+        if (right > left) widest = Math.max(widest, right - left);
+      });
+      if (widest > room) tile.style.setProperty('--tp-dl-zoom', String(Math.max(0.5, Math.floor((room / widest) * 1000) / 1000)));
+    };
+    fit();
+    if (!cell.tpFitObserved && window.ResizeObserver) {
+      cell.tpFitObserved = true;
+      new ResizeObserver(fit).observe(cell);
+    }
   }
 
   /**
@@ -12351,7 +13641,7 @@ cat > /usr/local/emhttp/plugins/AuroraUnraid/scripts/enhance.js <<'AURORA_UNRAID
    * which is easy to miss. Each VM gets a chevron button in front of its icon that does the same,
    * and turns while the details are open. Unraid remembers which VMs are open.
    * VMs tab: the theme's groups for VMs, as on the Docker tab: collapsible sections in the
-   * groups' order and then "Ungrouped", the VMs in Unraid's order, each section with its VMs'
+   * groups' order (groups inside groups under their parent, #47) and then "Ungrouped", the VMs in Unraid's order, each section with its VMs'
    * icons and start / stop for all of them; "+ Group" above the list and a folder button on each
    * VM. Not while FolderView arranges the list.
    */
@@ -12518,12 +13808,10 @@ cat > /usr/local/emhttp/plugins/AuroraUnraid/scripts/enhance.js <<'AURORA_UNRAID
       if (!toolbar.isConnected) anchor.before(toolbar);
       list.querySelectorAll(':scope > tr:not([parent-id]):not(.tp-group) > td[colspan="8"]').forEach(function (cell) { cell.colSpan = 9; });
       items.forEach(decorate);
-      const sections = store.groups.map(function (group) {
-        return { key: 'g:' + group.name, group: group, title: group.name, items: items.filter(function (item) { return group.containers.includes(item.name); }) };
-      });
+      const sections = groupSections(store, items, function (key) { return collapsed.has(key); });
       if (sections.length) {
         const rest = items.filter(function (item) { return !store.of(item.name); });
-        if (rest.length) sections.push({ key: UNGROUPED, group: null, title: t('Ungrouped'), items: rest });
+        if (rest.length) sections.push({ key: UNGROUPED, group: null, title: t('Ungrouped'), items: rest, members: rest, first: true, last: true });
       }
       const wanted = new Set(sections.map(function (section) { return section.key; }));
       headers.forEach(function (row, key) {
@@ -12538,24 +13826,23 @@ cat > /usr/local/emhttp/plugins/AuroraUnraid/scripts/enhance.js <<'AURORA_UNRAID
       }
       // Each VM's rows are collected before anything moves.
       const order = [];
-      sections.forEach(function (section, index) {
+      sections.forEach(function (section) {
         const header = headerFor(section.key, section.group);
         header.tpItems = section.items;
         header.tpKey = section.key;
-        section.index = index;
         section.collapsed = collapsed.has(section.key);
+        header.classList.toggle('tp-filtered-out', Boolean(section.hidden));
         updateSectionHeader(header, section, {
           noun: 'VM',
-          groupCount: store.groups.length,
           app: function (item) {
-            const image = item.trigger && item.trigger.querySelector('img');
-            return { name: item.name, src: image && image.src, state: item.paused ? 'paused' : item.running ? 'running' : 'stopped', target: item.trigger };
+            const picture = appPicture(item.trigger);
+            return { name: item.name, src: picture.src, glyph: picture.glyph, state: item.paused ? 'paused' : item.running ? 'running' : 'stopped', target: item.trigger };
           },
         });
         order.push(header);
-        section.items.forEach(function (item) {
+        section.members.forEach(function (item) {
           rowsOf(item).forEach(function (row) {
-            row.classList.toggle('tp-filtered-out', section.collapsed);
+            row.classList.toggle('tp-filtered-out', section.collapsed || Boolean(section.hidden));
             order.push(row);
           });
         });
@@ -13198,6 +14485,29 @@ cat > /usr/local/emhttp/plugins/AuroraUnraid/scripts/enhance.js <<'AURORA_UNRAID
     }
   }
 
+  // A grey box for an app without a picture, drawn by the browser itself (no request).
+  const NO_ICON = 'data:image/svg+xml,' + encodeURIComponent('<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 48 48"><rect x="4" y="4" width="40" height="40" rx="9" fill="#8a94a6" fill-opacity="0.28"/><path d="M15 19l9-5 9 5v10l-9 5-9-5z" fill="none" stroke="#8a94a6" stroke-width="2.5" stroke-linejoin="round"/><path d="M15 19l9 5 9-5M24 24v10" fill="none" stroke="#8a94a6" stroke-width="2.5" stroke-linejoin="round"/></svg>');
+
+  /**
+   * Ends Unraid's icon fallback when its fallback picture fails too. Unraid gives each container
+   * icon onerror="this.src='.../question.png'" (older versions without this.onerror=null), so on a
+   * server where question.png does not load (404) every failure sets it again: hundreds of
+   * requests a second and icons that flicker. Listening in the capture phase runs before the
+   * image's own handler; it removes that handler and shows NO_ICON instead, once.
+   */
+  function stopIconFallbackLoop() {
+    document.addEventListener('error', function (event) {
+      const image = event.target;
+      if (!(image instanceof HTMLImageElement)) return;
+      if (!/\/dynamix\.docker\.manager\/images\/question\.png(\?|$)/.test(image.getAttribute('src') || '')) return;
+      image.onerror = null;
+      image.removeAttribute('onerror');
+      image.src = NO_ICON;
+    }, true);
+  }
+
+  // At once, not when the page is ready: the list may already be failing by then.
+  try { stopIconFallbackLoop(); } catch (error) { console.error('AuroraUnraid:', error); }
   if (document.readyState === 'loading') document.addEventListener('DOMContentLoaded', start);
   else start();
 })();
@@ -15928,6 +17238,15 @@ table.dashboard > :where(tbody:not([data-fv-dashboard-layout]:not([data-fv-dashb
         flex-basis: 100%;
         content: "";
     }
+
+    /* Groups inside groups take smaller steps; their icons line up under the name. */
+    .tp-group-nested {
+        --tp-group-indent: 1.6rem;
+    }
+
+    .tp-group-nested .tp-group-head .tp-group-apps {
+        padding-left: calc(2.4rem + var(--tp-group-depth, 0) * var(--tp-group-indent));
+    }
 }
 
 .tp-app-icon {
@@ -16015,7 +17334,25 @@ table.dashboard span.outer.solid.tp-update > span.hand::before {
     height: 1.3rem;
 }
 
+/* A container whose icon is a font icon (Font Awesome or Unraid's icon font) instead of an image. */
+.tp-app-icon.tp-app-glyph {
+    display: grid;
+    place-items: center;
+    border-radius: 6px;
+    background: var(--tp-neutral-bg, rgba(127, 127, 127, 0.15));
+    color: var(--tp-text, inherit);
+}
+
+.tp-app-icon.tp-app-glyph > i {
+    font-size: 1.3rem;
+    line-height: 1;
+}
+
 /* Stopped: greyed out, without a dot. */
+.tp-app-icon.tp-app-stopped.tp-app-glyph > i {
+    opacity: 0.45;
+}
+
 .tp-app-icon.tp-app-stopped img {
     opacity: 0.45;
     filter: grayscale(1);
@@ -16202,6 +17539,28 @@ nav.tabs > .tp-segment.tp-title-switch {
     background: var(--tp-primary, var(--link-text-color));
     box-shadow: 0 0 0 3px var(--tp-primary-soft, rgba(79, 139, 255, 0.2));
     pointer-events: none;
+}
+
+/* Groups inside groups (#47): the name, and the grip with it, move right one step per level
+   (--tp-group-depth, set by updateSectionHeader). Only these move, so in the compact view the
+   sums stay under the CPU and Memory columns. A line in the accent colour marks the levels. */
+.tp-group-nested .tp-group-head > button.tp-group-toggle {
+    margin-left: calc(var(--tp-group-depth, 0) * var(--tp-group-indent, 2.6rem));
+}
+
+.tp-group-nested .tp-group-grip {
+    left: calc(-0.4rem + var(--tp-group-depth, 0) * var(--tp-group-indent, 2.6rem));
+}
+
+.tp-group-nested .tp-group-head::before {
+    position: absolute;
+    top: 0.2rem;
+    bottom: 0.2rem;
+    left: calc(var(--tp-group-depth, 0) * var(--tp-group-indent, 2.6rem) - 1.1rem);
+    width: 2px;
+    border-radius: 1px;
+    background: color-mix(in srgb, var(--tp-primary, var(--brand-orange)) 45%, transparent);
+    content: "";
 }
 
 /* A long group name ends in "…" (the whole name is the tooltip); the count stays beside it. */
@@ -16421,6 +17780,12 @@ nav.tabs > .tp-segment.tp-title-switch {
 
 .tp-group-menu .fa {
     margin-right: 0.8rem;
+}
+
+/* A group inside another (#47) is indented in the menus under its parent (weighted above the
+   theme's padding for every menu entry). */
+:root .dropdown-menu.tp-group-menu a[style*="--tp-menu-depth"] {
+    padding-left: calc(0.8rem + var(--tp-menu-depth, 0) * 1.6rem);
 }
 
 /* ---- Dialogs opened by enhance.js (new group, rename, confirmations) */
@@ -20468,6 +21833,140 @@ button.tft-link-button:hover {
     margin: 0;
 }
 
+/* ---- Custom fonts (#50): text, headings and code, the uploaded fonts, an upload row.
+   The row and its help are hidden unless "Custom" is chosen. */
+dl[hidden],
+blockquote.tft-hidden {
+    display: none !important;
+}
+
+.tft-fonts {
+    display: grid;
+    gap: 0.8rem;
+    width: 100%;
+    max-width: 48rem;
+}
+
+.tft-fonts > label {
+    display: grid;
+    grid-template-columns: 9rem minmax(0, 1fr);
+    align-items: center;
+    gap: 0.8rem;
+    margin: 0;
+}
+
+.tft-fonts > label input[type="text"] {
+    width: 100% !important;
+    margin: 0;
+}
+
+.tft-font-files {
+    display: grid;
+    grid-template-columns: 9rem minmax(0, 1fr);
+    align-items: start;
+    gap: 0.8rem;
+}
+
+.tft-font-files ul {
+    display: flex;
+    flex-wrap: wrap;
+    gap: 0.6rem;
+    margin: 0;
+    padding: 0;
+    list-style: none;
+}
+
+.tft-font-files ul:empty {
+    display: none;
+}
+
+.tft-font-files li {
+    display: inline-flex;
+    align-items: center;
+    gap: 0.4rem;
+    padding: 0.2rem 0.3rem 0.2rem 0.9rem;
+    border: 1px solid var(--tp-border, var(--border-color));
+    border-radius: 999px;
+}
+
+.tft-font-delete {
+    margin: 0 !important;
+    padding: 0.3rem 0.6rem !important;
+    min-width: 0 !important;
+    border: 0 !important;
+    background: transparent !important;
+    color: var(--tp-muted, inherit) !important;
+    box-shadow: none !important;
+    cursor: pointer;
+}
+
+.tft-font-delete:hover {
+    color: var(--tp-danger, #e5484d) !important;
+}
+
+.tft-font-none {
+    color: var(--tp-muted, inherit);
+}
+
+.tft-font-upload {
+    display: flex;
+    flex-wrap: wrap;
+    align-items: center;
+    gap: 0.8rem;
+    margin-left: 9.8rem;
+}
+
+.tft-font-upload input[type="file"] {
+    flex: 1 1 18rem;
+    min-width: 0;
+    margin: 0;
+}
+
+.tft-font-upload input[type="text"] {
+    flex: 1 1 14rem;
+    width: auto !important;
+    min-width: 0;
+    margin: 0;
+}
+
+.tft-font-upload input[type="button"] {
+    flex: none;
+    margin: 0;
+}
+
+.tft-font-note {
+    margin-left: 9.8rem;
+    color: var(--tp-muted, inherit);
+}
+
+.tft-font-note:empty {
+    display: none;
+}
+
+@media (max-width: 767px) {
+    .tft-fonts > label,
+    .tft-font-files {
+        grid-template-columns: minmax(0, 1fr);
+        gap: 0.3rem;
+    }
+
+    .tft-font-upload,
+    .tft-font-note {
+        margin-left: 0;
+    }
+}
+
+.sweet-alert ul.tft-font-limits {
+    margin: 0.8rem 0 0;
+    padding-left: 1.8rem;
+    text-align: left;
+}
+
+.sweet-alert ul.tft-font-limits li {
+    margin: 0 0 0.6rem;
+    line-height: 1.45;
+}
+
 /* ---- Automatic update schedule: frequency, weekday and time in one row */
 .tft-schedule {
     display: flex;
@@ -21527,6 +23026,8 @@ cat > /usr/local/emhttp/plugins/AuroraUnraid/styles/theme.css <<'AURORA_UNRAID_E
 :root:is(.Theme--black, .Theme--white) {
     --tp-font-body: "Inter", system-ui, -apple-system, "Segoe UI", sans-serif;
     --tp-font-heading: "Space Grotesk", var(--tp-font-body);
+    /* Code, logs and command output; the "Custom" fonts setting can name another one (#50). */
+    --tp-font-mono: ui-monospace, "SFMono-Regular", Menlo, Consolas, monospace;
     /* The accent gradient carries button text (--tp-primary-text), so it ends in
        --tp-gradient-end where --tp-primary-ii would be too light behind that text (White:
        white text on cyan). */
@@ -22411,7 +23912,7 @@ cat > /usr/local/emhttp/plugins/AuroraUnraid/styles/theme.css <<'AURORA_UNRAID_E
         border: 1px solid var(--tp-border);
         border-radius: var(--tp-r-md);
         color: var(--tp-text);
-        font: 1.2rem/1.6 ui-monospace, SFMono-Regular, "JetBrains Mono", Consolas, monospace;
+        font: 1.2rem/1.6 var(--tp-font-mono);
         background-color: var(--tp-bg);
         box-shadow: inset 0 1px 4px rgba(0, 0, 0, 0.35);
         scrollbar-width: thin;
@@ -22444,7 +23945,7 @@ cat > /usr/local/emhttp/plugins/AuroraUnraid/styles/theme.css <<'AURORA_UNRAID_E
     .sweet-alert.nchan pre .logLine {
         margin: 0;
         color: var(--tp-text);
-        font: 1.2rem/1.6 ui-monospace, SFMono-Regular, "JetBrains Mono", Consolas, monospace;
+        font: 1.2rem/1.6 var(--tp-font-mono);
         text-align: left;
         white-space: pre-wrap;
     }
@@ -22943,40 +24444,6 @@ cat > /usr/local/emhttp/plugins/AuroraUnraid/styles/theme.css <<'AURORA_UNRAID_E
             min-width: 0;
         }
 
-        /* Array and pool tiles: Unraid gives the four value columns 18% each (as min- and
-           max-width), which cut off "healthy" and "Utilization". SMART shows only its thumb
-           (the text is its tooltip), so status ("standby", a pool member's state) and
-           utilization (its value and bar) get the room. Only the list rows: the first row
-           holds the tile header. */
-        table.dashboard > tbody:is(#array_list, [id^="pool_list"]) > tr:not(:first-child) > td > span:nth-child(1) {
-            min-width: 25%;
-            max-width: 25%;
-        }
-
-        table.dashboard > tbody:is(#array_list, [id^="pool_list"]) > tr:not(:first-child) > td > span:nth-child(2) {
-            min-width: 25%;
-            max-width: 25%;
-        }
-
-        table.dashboard > tbody:is(#array_list, [id^="pool_list"]) > tr:not(:first-child) > td > span:nth-child(3) {
-            min-width: 12%;
-            max-width: 12%;
-        }
-
-        table.dashboard > tbody:is(#array_list, [id^="pool_list"]) > tr:not(:first-child) > td > span:nth-child(4) {
-            min-width: 13%;
-            max-width: 13%;
-        }
-
-        table.dashboard > tbody:is(#array_list, [id^="pool_list"]) > tr:not(:first-child) > td > span:nth-child(5) {
-            min-width: 25%;
-            max-width: 25%;
-        }
-
-        table.dashboard > tbody:is(#array_list, [id^="pool_list"]) [id^="text-"] {
-            display: none;
-        }
-
         /* Shares and Users tiles (name, description and two short columns; other tiles with a
            header row, such as plugin tiles, keep theirs): the description gives up room so the
            last two columns fit. */
@@ -22993,6 +24460,65 @@ cat > /usr/local/emhttp/plugins/AuroraUnraid/styles/theme.css <<'AURORA_UNRAID_E
         table.dashboard > tbody:has(> tr.header > td > span.w26 + span.w44 + span.w18 + span:not([class])) > tr:not(:first-child) > td > span:nth-child(3) {
             min-width: 21%;
             max-width: 21%;
+        }
+    }
+
+    /* Array and pool tiles: Unraid gives the four value columns 18% each (as min- and
+       max-width). In a narrow tile that cut off "healthy" and "Utilization" and left the usage
+       bar a few pixels long. There SMART shows only its thumb (the text is its tooltip), so
+       status ("standby", a pool member's state) and utilization (its value and bar) get the
+       room. A tile is narrow on a phone, when two tiles stand side by side on a tablet, and
+       beside the open sidebar; those layouts set the variables below, all others keep
+       Unraid's widths. Only the list rows: the first row holds the tile header. */
+    table.dashboard > tbody:is(#array_list, [id^="pool_list"]) > tr:not(:first-child) > td > span:nth-child(1) {
+        min-width: var(--tp-dash-device, 26%);
+        max-width: var(--tp-dash-device, 26%);
+    }
+
+    table.dashboard > tbody:is(#array_list, [id^="pool_list"]) > tr:not(:first-child) > td > span:nth-child(2) {
+        min-width: var(--tp-dash-status, 18%);
+        max-width: var(--tp-dash-status, 18%);
+    }
+
+    table.dashboard > tbody:is(#array_list, [id^="pool_list"]) > tr:not(:first-child) > td > span:nth-child(3) {
+        min-width: var(--tp-dash-temp, 18%);
+        max-width: var(--tp-dash-temp, 18%);
+    }
+
+    table.dashboard > tbody:is(#array_list, [id^="pool_list"]) > tr:not(:first-child) > td > span:nth-child(4) {
+        min-width: var(--tp-dash-smart, 18%);
+        max-width: var(--tp-dash-smart, 18%);
+    }
+
+    table.dashboard > tbody:is(#array_list, [id^="pool_list"]) > tr:not(:first-child) > td > span:nth-child(5) {
+        min-width: var(--tp-dash-usage, 18%);
+        max-width: var(--tp-dash-usage, 18%);
+    }
+
+    table.dashboard > tbody:is(#array_list, [id^="pool_list"]) [id^="text-"] {
+        display: var(--tp-dash-smart-text, inline);
+    }
+
+    /* Narrow tiles: one column on a phone, two side by side on a tablet (Unraid's grid from
+       768px). */
+    @media (max-width: 599px), (min-width: 768px) and (max-width: 1023px) {
+        --tp-dash-device: 25%;
+        --tp-dash-status: 25%;
+        --tp-dash-temp: 12%;
+        --tp-dash-smart: 13%;
+        --tp-dash-usage: 25%;
+        --tp-dash-smart-text: none;
+    }
+
+    /* Two tiles side by side next to the open sidebar. */
+    @media (min-width: 1024px) and (max-width: 1279px) {
+        &.tp-sidebar:not(.tp-sidebar-collapsed) {
+            --tp-dash-device: 25%;
+            --tp-dash-status: 25%;
+            --tp-dash-temp: 12%;
+            --tp-dash-smart: 13%;
+            --tp-dash-usage: 25%;
+            --tp-dash-smart-text: none;
         }
     }
 
@@ -23407,12 +24933,25 @@ cat > /usr/local/emhttp/plugins/AuroraUnraid/styles/theme.css <<'AURORA_UNRAID_E
         position: relative;
         top: 0;
         display: block;
+        padding-right: 0;
         color: var(--tp-text);
         font-size: 1.25rem;
         font-weight: 600;
         font-variant-numeric: tabular-nums;
         line-height: 1.5;
+        white-space: nowrap;
         text-align: right;
+    }
+
+    /* Unraid's device tables have a fixed layout and cut off whatever does not fit a cell, so
+       the value and its bar keep to the cell, and the Used and Free columns (the last two) are
+       wide enough for the widest value ("17,98 TB"): "7.44 TB" read "7.44 TE" (#52). */
+    table.disk_status .usage-disk:not(.sys, .mm) {
+        min-width: 0;
+    }
+
+    table.disk_status thead tr:first-child > td:nth-last-child(-n + 2) {
+        width: 8.8rem;
     }
 
     /* Array usage in the menu (Display Settings, "Show array utilization indicator"), first
@@ -23902,131 +25441,140 @@ cat > /usr/local/emhttp/plugins/AuroraUnraid/styles/theme.css <<'AURORA_UNRAID_E
     }
 
     /* ======================================================================
-       Disk Location plugin, dashboard tile: every tray slot becomes a small card. The plugin's
-       grid (rows, columns, order) is kept, since it mirrors the physical case.
+       Disk Location plugin, dashboard tile: every tray slot becomes a small card. What the user
+       set up in Disk Location stays (#48): the grid (rows, columns, order, it mirrors the
+       physical case), where each group sits (the plugin's inline float and alignment) and the
+       bays' colours (the plugin's inline background, also its warning blinking). The setting
+       "Disk Location tile: the plugin's own look" (tp-disklocation-plugin) leaves the tile alone.
        ====================================================================== */
-    #tblDiskLocation .dl-group-wrap {
-        display: block;
-        float: none !important;
-        padding: 0 !important;
-    }
+    &:not(.tp-disklocation-plugin) {
+        #tblDiskLocation .dl-group-wrap {
+            margin-bottom: 1.6rem;
+        }
 
-    #tblDiskLocation .dl-group-wrap + .dl-group-wrap {
-        margin-top: 1.6rem;
-    }
+        #tblDiskLocation .dl-group-wrap[style*="float: left"] {
+            margin-right: 2.4rem;
+        }
 
-    /* Group name above its slots */
-    #tblDiskLocation .dl-group-wrap > div:first-child {
-        margin: 0 0 0.8rem;
-        color: var(--tp-muted);
-        font: 600 1.05rem var(--tp-font-heading);
-        letter-spacing: 0.1em;
-        text-align: left !important;
-        text-transform: uppercase;
-    }
+        #tblDiskLocation .dl-group-wrap[style*="float: right"] {
+            margin-left: 2.4rem;
+        }
 
-    #tblDiskLocation .dl-group-wrap > div:first-child:before {
-        content: var(--tp-t-group, "Group") " ";
-    }
+        /* Group name above its slots ("hide" in Disk Location leaves it empty: no "Group" then) */
+        #tblDiskLocation .dl-group-wrap > div:first-child {
+            margin: 0 0 0.8rem;
+            color: var(--tp-muted);
+            font: 600 1.05rem var(--tp-font-heading);
+            letter-spacing: 0.1em;
+            text-transform: uppercase;
+        }
 
-    #tblDiskLocation .grid-container {
-        gap: 0.6rem;
-        justify-content: start !important;
-    }
+        #tblDiskLocation .dl-group-wrap > div:first-child > b:not(:empty):before {
+            content: var(--tp-t-group, "Group") " ";
+        }
 
-    #tblDiskLocation .grid-container > div,
-    #tblDiskLocation :is(.flex-container-layout_h, .flex-container-layout_v) {
-        margin: 0;
-    }
+        /* enhance.js (diskLocationBays) shrinks every group alike when the widest one does not
+           fit the tile, so a long row is never cut off and bays keep one size. */
+        #tblDiskLocation .grid-container {
+            gap: 0.6rem;
+            zoom: var(--tp-dl-zoom, 1);
+        }
 
-    #tblDiskLocation :is(.flex-container-layout_h, .flex-container-layout_v) > div {
-        box-sizing: border-box;
-        display: flex;
-        flex-direction: row;
-        align-items: center;
-        justify-content: space-between;
-        gap: 0.6rem;
-        width: 7.6rem !important;
-        height: 4rem !important;
-        margin: 0;
-        padding: 0 1.1rem;
-        border: 1px solid var(--tp-border);
-        border-radius: 10px;
-        background: var(--tp-subtle) !important;
-        animation: none !important;
-        transition: transform 0.35s var(--tp-ease), border-color 0.35s var(--tp-ease), box-shadow 0.35s var(--tp-ease);
-    }
+        #tblDiskLocation .grid-container > div,
+        #tblDiskLocation :is(.flex-container-layout_h, .flex-container-layout_v) {
+            margin: 0;
+        }
 
-    #tblDiskLocation :is(.flex-container-layout_h, .flex-container-layout_v) > div:hover {
-        border-color: var(--tp-primary);
-        box-shadow: var(--tp-shadow-sm);
-        transform: translateY(-1px);
-    }
+        #tblDiskLocation :is(.flex-container-layout_h, .flex-container-layout_v) > div {
+            box-sizing: border-box;
+            display: flex;
+            flex-direction: row;
+            align-items: center;
+            justify-content: space-between;
+            gap: 0.6rem;
+            width: 7.6rem !important;
+            height: 4rem !important;
+            margin: 0;
+            padding: 0 1.1rem;
+            border: 1px solid var(--tp-border);
+            border-radius: 10px;
+            transition: transform 0.35s var(--tp-ease), border-color 0.35s var(--tp-ease), box-shadow 0.35s var(--tp-ease);
+        }
 
-    /* Bays of a group with standing drives ("vertical" tray direction): the same card, standing,
-       with the state dot above the bay number (#42) */
-    #tblDiskLocation .flex-container-layout_v > div {
-        flex-direction: column;
-        justify-content: center;
-        gap: 0.4rem;
-        width: 4.8rem !important;
-        height: 6rem !important;
-        padding: 0.6rem 0;
-    }
+        #tblDiskLocation :is(.flex-container-layout_h, .flex-container-layout_v) > div:hover {
+            border-color: var(--tp-primary);
+            box-shadow: var(--tp-shadow-sm);
+            transform: translateY(-1px);
+        }
 
-    #tblDiskLocation :is(.flex-container-middle_h, .flex-container-middle_v) {
-        display: none;
-    }
+        /* A bay the user hid in Disk Location stays invisible. */
+        #tblDiskLocation :is(.flex-container-layout_h, .flex-container-layout_v) > div[style*="border-color: transparent"] {
+            border-color: transparent;
+            box-shadow: none;
+            transform: none;
+        }
 
-    #tblDiskLocation .flex-container-start,
-    #tblDiskLocation .flex-container-end {
-        display: flex;
-        align-items: center;
-        min-height: 0;
-    }
+        /* Bays of a group with standing drives ("vertical" tray direction): the same card,
+           standing, with the state dot above the bay number (#42) */
+        #tblDiskLocation .flex-container-layout_v > div {
+            flex-direction: column;
+            justify-content: center;
+            gap: 0.4rem;
+            width: 4.8rem !important;
+            height: 6rem !important;
+            padding: 0.6rem 0;
+        }
 
-    #tblDiskLocation i.orb-disklocation {
-        font-size: 1rem;
-    }
+        #tblDiskLocation :is(.flex-container-middle_h, .flex-container-middle_v) {
+            display: none;
+        }
 
-    #tblDiskLocation .flex-container-end b {
-        color: var(--tp-text);
-        font: 600 1.4rem var(--tp-font-heading);
-        font-variant-numeric: tabular-nums;
-    }
+        #tblDiskLocation .flex-container-start,
+        #tblDiskLocation .flex-container-end {
+            display: flex;
+            align-items: center;
+            min-height: 0;
+        }
 
-    /* Empty bays fade back; bays with a drive take the colour of its state (the colours of the
-       bay's orbs, listed by enhance.js in data-tp-orbs; without page enhancements the bays keep
-       the plugin's look). */
-    #tblDiskLocation :is(.flex-container-layout_h, .flex-container-layout_v) > div[data-tp-orbs~="grey"] {
-        opacity: 0.55;
-    }
+        #tblDiskLocation i.orb-disklocation {
+            font-size: 1rem;
+        }
 
-    #tblDiskLocation :is(.flex-container-layout_h, .flex-container-layout_v) > div[data-tp-orbs~="grey"] .flex-container-end b {
-        color: var(--tp-muted);
-        font-weight: 500;
-    }
+        #tblDiskLocation .flex-container-end b {
+            font: 600 1.4rem var(--tp-font-heading);
+            font-variant-numeric: tabular-nums;
+        }
 
-    #tblDiskLocation :is(.flex-container-layout_h, .flex-container-layout_v) > div[data-tp-orbs~="green"] {
-        border-color: var(--tp-success-text);
-        background: color-mix(in srgb, var(--tp-success-bg) 70%, var(--tp-subtle)) !important;
-    }
+        /* The bay number in white or black, whichever reads better on the bay's colour (picked
+           by enhance.js in data-tp-ink; the colours are the user's, not the palette's). */
+        #tblDiskLocation [data-tp-ink="light"] .flex-container-end b {
+            color: #fff;
+        }
 
-    #tblDiskLocation :is(.flex-container-layout_h, .flex-container-layout_v) > div[data-tp-orbs~="yellow"] {
-        border-color: var(--tp-warn-text);
-        background: color-mix(in srgb, var(--tp-warn-bg) 80%, var(--tp-subtle)) !important;
-        box-shadow: 0 0 0 3px color-mix(in srgb, var(--tp-warn-text) 18%, transparent);
-    }
+        #tblDiskLocation [data-tp-ink="dark"] .flex-container-end b {
+            color: #111;
+        }
 
-    #tblDiskLocation :is(.flex-container-layout_h, .flex-container-layout_v) > div[data-tp-orbs~="red"] {
-        border-color: var(--tp-danger);
-        background: color-mix(in srgb, var(--tp-danger-soft) 100%, var(--tp-subtle)) !important;
-        box-shadow: 0 0 0 3px var(--tp-danger-soft);
-    }
+        /* Empty bays fade back; a drive with a warning or a problem gets a ring in that colour,
+           a new drive (blue) the accent's border (the colours of the bay's orbs, listed by
+           enhance.js in data-tp-orbs). */
+        #tblDiskLocation :is(.flex-container-layout_h, .flex-container-layout_v) > div[data-tp-orbs~="grey"] {
+            opacity: 0.55;
+        }
 
-    #tblDiskLocation :is(.flex-container-layout_h, .flex-container-layout_v) > div[data-tp-orbs~="blue"] {
-        border-color: var(--tp-primary);
-        background: color-mix(in srgb, var(--tp-primary-soft) 100%, var(--tp-subtle)) !important;
+        #tblDiskLocation :is(.flex-container-layout_h, .flex-container-layout_v) > div[data-tp-orbs~="yellow"] {
+            border-color: var(--tp-warn-text);
+            box-shadow: 0 0 0 3px color-mix(in srgb, var(--tp-warn-text) 35%, transparent);
+        }
+
+        #tblDiskLocation :is(.flex-container-layout_h, .flex-container-layout_v) > div[data-tp-orbs~="red"] {
+            border-color: var(--tp-danger);
+            box-shadow: 0 0 0 3px color-mix(in srgb, var(--tp-danger) 45%, transparent);
+        }
+
+        #tblDiskLocation :is(.flex-container-layout_h, .flex-container-layout_v) > div[data-tp-orbs~="blue"] {
+            border-color: var(--tp-primary);
+        }
     }
 
     /* ======================================================================
@@ -24390,6 +25938,17 @@ cat > /usr/local/emhttp/plugins/AuroraUnraid/styles/theme.css <<'AURORA_UNRAID_E
         content: "\f1f8";
     }
 
+    /* File manager editor (Browse, open a text file): Unraid tells Ace to use "bitstream",
+       which the theme points at Inter. Ace places the cursor as if every letter were as wide as
+       the one it measured, so with Inter's letters the cursor drifted right of the clicked
+       letter, further along the line (#53). Ace writes the font into the editor's style
+       attribute, hence !important; editors of other plugins with a font of their own keep it. */
+    .ace_editor[style*="bitstream"] {
+        font-family: var(--tp-font-mono) !important;
+        letter-spacing: 0;
+        font-variant-ligatures: none;
+    }
+
     /* ======================================================================
        Command output in settings forms (btrfs device stats, filesystem usage, balance status
        on a disk's page, ...): monospaced, so the columns line up, in an inset panel. Unraid sets
@@ -24404,7 +25963,7 @@ cat > /usr/local/emhttp/plugins/AuroraUnraid/styles/theme.css <<'AURORA_UNRAID_E
         border: 1px solid var(--tp-border);
         border-radius: var(--tp-r-md);
         color: var(--tp-text);
-        font: 1.2rem/1.6 ui-monospace, "SFMono-Regular", Menlo, Consolas, monospace;
+        font: 1.2rem/1.6 var(--tp-font-mono);
         white-space: pre;
         background-color: var(--tp-subtle);
         scrollbar-width: thin;
@@ -25610,7 +27169,7 @@ cat > /usr/local/emhttp/plugins/AuroraUnraid/styles/theme.css <<'AURORA_UNRAID_E
         border: 1px solid var(--tp-border);
         border-radius: 8px;
         color: var(--tp-muted);
-        font: 500 1.2rem ui-monospace, "SFMono-Regular", Menlo, Consolas, monospace;
+        font: 500 1.2rem var(--tp-font-mono);
         background-color: var(--tp-subtle) !important;
         cursor: pointer;
     }
@@ -25638,7 +27197,7 @@ cat > /usr/local/emhttp/plugins/AuroraUnraid/styles/theme.css <<'AURORA_UNRAID_E
     #displaybox fieldset:where(:not(.unapi *)),
     #displaybox .logLine {
         color: var(--tp-text);
-        font-family: ui-monospace, "SFMono-Regular", Menlo, Consolas, monospace;
+        font-family: var(--tp-font-mono);
         font-size: 1.2rem;
         line-height: 1.7;
     }
@@ -26091,7 +27650,7 @@ cat > /usr/local/emhttp/plugins/AuroraUnraid/styles/theme.css <<'AURORA_UNRAID_E
         border: 1px solid var(--tp-border);
         border-radius: 6px;
         color: var(--tp-text);
-        font: 500 0.92em ui-monospace, "SFMono-Regular", Menlo, Consolas, monospace;
+        font: 500 0.92em var(--tp-font-mono);
         background: var(--tp-subtle);
     }
 
@@ -26136,7 +27695,7 @@ cat > /usr/local/emhttp/plugins/AuroraUnraid/styles/theme.css <<'AURORA_UNRAID_E
         border: 1px solid var(--tp-border);
         border-radius: 12px;
         color: var(--tp-text);
-        font: 1.2rem/1.6 ui-monospace, "SFMono-Regular", Menlo, Consolas, monospace;
+        font: 1.2rem/1.6 var(--tp-font-mono);
         background: var(--tp-subtle);
     }
 
@@ -26176,7 +27735,7 @@ cat > /usr/local/emhttp/plugins/AuroraUnraid/styles/theme.css <<'AURORA_UNRAID_E
 
     .tp-tool-text table.pre td:first-child {
         color: var(--tp-muted);
-        font: 500 1.2rem/1.5 ui-monospace, "SFMono-Regular", Menlo, Consolas, monospace;
+        font: 500 1.2rem/1.5 var(--tp-font-mono);
         white-space: nowrap;
     }
 
@@ -26201,7 +27760,7 @@ cat > /usr/local/emhttp/plugins/AuroraUnraid/styles/theme.css <<'AURORA_UNRAID_E
         border: 1px solid var(--tp-border);
         border-radius: 6px;
         color: var(--tp-text);
-        font: 500 0.92em ui-monospace, "SFMono-Regular", Menlo, Consolas, monospace;
+        font: 500 0.92em var(--tp-font-mono);
         background: var(--tp-subtle);
     }
 
@@ -26335,7 +27894,7 @@ cat > /usr/local/emhttp/plugins/AuroraUnraid/styles/theme.css <<'AURORA_UNRAID_E
         border: 1px solid var(--tp-border);
         border-radius: 12px;
         color: var(--tp-text);
-        font: 1.25rem/1.65 ui-monospace, "SFMono-Regular", Menlo, Consolas, monospace;
+        font: 1.25rem/1.65 var(--tp-font-mono);
         background: var(--tp-subtle);
     }
 
@@ -26387,7 +27946,7 @@ cat > /usr/local/emhttp/plugins/AuroraUnraid/styles/theme.css <<'AURORA_UNRAID_E
 
     .tp-collect-desc em {
         color: var(--tp-text);
-        font: 500 0.92em ui-monospace, "SFMono-Regular", Menlo, Consolas, monospace;
+        font: 500 0.92em var(--tp-font-mono);
         font-style: normal;
     }
 
@@ -28716,7 +30275,7 @@ cat > /boot/config/plugins/AuroraUnraid/stats.cron <<'AURORA_UNRAID_EOF'
 AURORA_UNRAID_EOF
 /usr/bin/php /usr/local/emhttp/plugins/AuroraUnraid/scripts/schedule.php
 echo ""
-echo "AuroraUnraid 2026.12.24.2213 is installed."
+echo "AuroraUnraid 2026.12.29.1133 is installed."
 echo "Settings: Settings > User Utilities > AuroraUnraid"
 echo ""
 ]]>
